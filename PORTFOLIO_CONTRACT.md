@@ -17,7 +17,7 @@ changes something described here.
 | Site URL | not deployed (old site: https://anoushkachig.wixstudio.com/portfolio) |
 
 Open content gaps (things only the person can supply):
-- **Chef Bananas** project: everything (title is all we have). Exists as `projects/chef-bananas.md`, `draft: true`, `featured: true`.
+- **Chef Bananas**: written up 2026-12-15 from the itch.io page and the GitHub write-up. Confirm the year (2026) and the "Leading the team" paragraph; add in-page screenshots if wanted.
 - **All images**: the person will supply them. No covers, no photo. The old Wix site has ~40 (Star Stepper process art, Bhaasha Stack art, Whisper Wood, Riddle Me This, animation stills/videos, pixel-art avatar and icons) that could be re-exported.
 - Teaching assistant role: confirm the organization (assumed "The University of Texas at Austin"; the résumé heading only says "Undergraduate Assistant").
 - Riddle Me This: confirm engine (tagged Unity, inferred from Rigidbody/Scriptable Objects) and whether it was solo.

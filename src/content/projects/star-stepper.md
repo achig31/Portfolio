@@ -10,7 +10,7 @@ links:
 # featureImage: ./star-stepper/feature.png
 # featureImageAlt: ""
 featured: true
-order: 1
+order: 2
 ---
 ## Project overview
 
