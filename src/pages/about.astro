@@ -1,0 +1,39 @@
+---
+// About page (nav "about"). Not drawn in Figma: the heading copies the
+// Projects frame's "All projects" pattern. Renders the profile sections other
+// than projects and contact, in profile.md `sections` order.
+import Base from "../layouts/Base.astro";
+import About from "../components/sections/About.astro";
+import Experience from "../components/sections/Experience.astro";
+import Education from "../components/sections/Education.astro";
+import Skills from "../components/sections/Skills.astro";
+import Publications from "../components/sections/Publications.astro";
+import Awards from "../components/sections/Awards.astro";
+import { getProfile } from "../lib/content";
+
+const { data: p } = await getProfile();
+const SECTIONS = {
+  about: About,
+  experience: Experience,
+  education: Education,
+  skills: Skills,
+  publications: Publications,
+  awards: Awards,
+} as const;
+const keys = p.sections.filter((k): k is keyof typeof SECTIONS => k in SECTIONS);
+---
+<Base title="About" active="about">
+  <h1 class="page-title"><span class="display">About</span> <span class="serif">me</span></h1>
+  {keys.map((key) => {
+    const S = SECTIONS[key];
+    return <S />;
+  })}
+</Base>
+
+<style>
+  .page-title {
+    margin: clamp(24px, 4vw, 57px) var(--gutter-wide) 0;
+    font-size: var(--text-hero); line-height: 1.21; color: var(--color-cream);
+  }
+  .page-title .serif { font-size: var(--text-hero-serif); }
+</style>

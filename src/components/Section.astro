@@ -1,0 +1,27 @@
+---
+// About-page section shell. The Figma file has no frame for these, so this
+// reuses its own pieces: the 5px oxblood rule from the header, a serif italic
+// heading (as "Featured"), and the Projects page's 100px side margin.
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+<section id={id} data-section={id} class="block" aria-labelledby={`${id}-heading`}>
+  <h2 id={`${id}-heading`} class="serif heading">{title}</h2>
+  <div class="body"><slot /></div>
+</section>
+
+<style>
+  .block {
+    margin: clamp(56px, 7vw, 100px) var(--gutter-wide) 0;
+    padding-top: clamp(24px, 2.5vw, 36px);
+    border-top: var(--rule) solid var(--color-oxblood);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(20px, 2.5vw, 36px);
+  }
+  .heading { font-size: var(--text-section); line-height: 1.05; color: var(--color-cream); }
+  @media (min-width: 1000px) {
+    .block { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .heading { padding-top: 0.05em; }
+  }
+</style>

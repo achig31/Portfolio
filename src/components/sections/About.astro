@@ -1,0 +1,106 @@
+---
+// About page intro: the headline as a lead, then the intro and the bio.
+// Figma draws no about page; this uses the Projects page's heading
+// pattern ("All" condensed + "projects" serif) for "About me" (in
+// pages/about.astro) and Inter text in the 100px margin.
+// Right column: the pixel-art avatar. On hover (or tap/focus) it shrinks a
+// little and three objects (laptop, cursor, pencil) pop in around it. The
+// PNGs live in public/about/ and are served as-is (no resizing, so the
+// pixels stay crisp). Each one is optional: missing files are left out, and
+// with no avatar.png the text simply takes the full width.
+import fs from "node:fs";
+import { render } from "astro:content";
+import { getProfile, url } from "../../lib/content";
+const profile = await getProfile();
+const { Content } = await render(profile);
+const p = profile.data;
+const hasBody = (profile.body ?? "").trim().length > 0;
+
+const art = (name: string) => (fs.existsSync(`public/about/${name}.png`) ? url(`/about/${name}.png`) : null);
+const avatar = art("avatar");
+const extras = (["laptop", "cursor", "pencil"] as const)
+  .map((name) => ({ name, src: art(name) }))
+  .filter((e): e is { name: typeof e.name; src: string } => e.src !== null);
+---
+<section id="about" data-section="about" class:list={["about", { "has-art": avatar }]} aria-label="About">
+  <div class="words">
+  <p class="name display">{p.name}</p>
+  {p.headline && <p class="headline">{p.headline}</p>}
+  {p.intro && <p class="intro">{p.intro}</p>}
+  {hasBody && <div class="prose bio"><Content /></div>}
+  {p.availability && <p class="availability serif">{p.availability}</p>}
+  <p class="resume">
+    {p.resume
+      ? <a class="resume-link" href={url(p.resume)}>View my <span class="serif">résumé</span> →</a>
+      : <span class="resume-link placeholder" aria-disabled="true">Résumé <span class="serif">coming soon</span></span>}
+  </p>
+  </div>
+  {avatar && (
+    <figure class="art" tabindex="0" aria-label={`Pixel-art portrait of ${p.name}`}>
+      {extras.map((e) => <img class:list={["extra", e.name]} src={e.src} alt="" aria-hidden="true" />)}
+      <img class="avatar" src={avatar} alt={`Pixel-art portrait of ${p.name}`} />
+    </figure>
+  )}
+</section>
+
+<style>
+  .about { margin: clamp(32px, 5vw, 72px) var(--gutter-wide) 0; max-width: 60rem; }
+  .about.has-art {
+    max-width: none;
+    display: grid; grid-template-columns: minmax(0, 46rem) minmax(300px, 1fr);
+    column-gap: clamp(32px, 5vw, 96px); align-items: start;
+  }
+
+  /* Avatar + hover objects. Positions are % of the square, taken from the mockup. */
+  .art {
+    position: relative; margin: 0;
+    width: 100%; max-width: 600px; aspect-ratio: 1; justify-self: center;
+    margin-top: -2rem;
+    outline: none; cursor: default;
+    /* Cream panel, as in the mockups: the laptop and cursor are black line art. */
+    background: var(--color-cream);
+    border-radius: var(--radius-feature);
+  }
+  .art img { position: absolute; image-rendering: pixelated; }
+  .art:focus-visible { outline: 3px solid var(--color-cream); outline-offset: 6px; }
+  .avatar {
+    left: 50%; top: 50%; width: 80%;
+    transform: translate(-50%, -50%);
+    transition: transform 320ms var(--ease);
+  }
+  .extra {
+    opacity: 0; transform: rotate(var(--r)) scale(0.6);
+    transition: opacity 260ms var(--ease), transform 320ms var(--ease);
+  }
+  /* The PNGs are upright with padding; sizes, spots and tilts here match the mockup. */
+  .laptop { left: 5%; top: 10%; width: 25%; --r: -33deg; transition-delay: 0ms; }
+  .cursor { left: 63.2%; top: 17.4%; width: 16.9%; --r: -35deg; transition-delay: 60ms; }
+  .pencil { left: 67.9%; top: 51.9%; width: 20.5%; --r: 22deg; transition-delay: 120ms; }
+
+  .art:hover .avatar, .art:focus-visible .avatar, .art:focus .avatar { transform: translate(-50%, -50%) scale(0.75); }
+  .art:hover .extra, .art:focus-visible .extra, .art:focus .extra { opacity: 1; transform: rotate(var(--r)); }
+
+  @media (max-width: 900px) {
+    .about.has-art { grid-template-columns: 1fr; row-gap: 2rem; }
+    .art { max-width: 420px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .avatar, .extra { transition: opacity 1ms; }
+  }
+  .name { margin: 0; font-size: var(--text-entry); line-height: 1.1; }
+  .headline { margin: 0.6rem 0 0; font-size: var(--text-tags); line-height: 1.3; max-width: 34em; }
+  .intro { margin: 2rem 0 0; font-size: var(--text-lead); line-height: 1.55; max-width: var(--measure); }
+  .bio { margin-top: 1.25rem; }
+  .availability { margin: 2rem 0 0; font-size: var(--text-nav-active); }
+  /* Résumé link: set `resume:` in profile.md to turn the placeholder into a link. */
+  .resume { margin: 2.5rem 0 0; }
+  .resume-link {
+    display: inline-block; padding: 0.55em 1.1em;
+    border: 3px solid var(--color-cream); border-radius: 999px;
+    font: 400 var(--text-tags) / 1.1 var(--font-display); color: var(--color-cream);
+    text-decoration: none; transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .resume-link .serif { font-size: 1.15em; }
+  a.resume-link:hover { background: var(--color-cream); color: var(--color-ground); }
+  .resume-link.placeholder { opacity: 0.55; border-style: dashed; cursor: default; }
+</style>

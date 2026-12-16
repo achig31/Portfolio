@@ -1,0 +1,14 @@
+---
+// Home (Figma frame "Home"): hero lockup, then Featured, then the contact
+// band (in the layout). Of profile.md `sections`, only `projects` lives here;
+// the rest are on /about/.
+import Base from "../layouts/Base.astro";
+import HeroLockup from "../components/HeroLockup.astro";
+import Projects from "../components/sections/Projects.astro";
+import { getProfile } from "../lib/content";
+const { data: p } = await getProfile();
+---
+<Base active="home">
+  <HeroLockup />
+  {p.sections.includes("projects") && <Projects />}
+</Base>

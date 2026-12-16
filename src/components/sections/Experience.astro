@@ -1,0 +1,29 @@
+---
+import { render } from "astro:content";
+import Section from "../Section.astro";
+import LinkList from "../LinkList.astro";
+import { getExperience, formatRange } from "../../lib/content";
+const jobs = await getExperience();
+const rendered = await Promise.all(jobs.map(async (j) => ({ job: j, ...(await render(j)) })));
+---
+{jobs.length > 0 && (
+  <Section id="experience" title="Experience">
+    <ol class="entries">
+      {rendered.map(({ job: j, Content }) => (
+        <li class="entry" data-entry={j.id}>
+          <h3 class="entry-title">{j.data.role} <span class="at">at</span> {j.data.organization}</h3>
+          <p class="entry-meta">
+            {[formatRange(j.data.start, j.data.end), j.data.location, j.data.kind].filter(Boolean).join(" · ")}
+          </p>
+          {j.data.summary && <p>{j.data.summary}</p>}
+          {j.data.highlights.length > 0 && <ul>{j.data.highlights.map((h) => <li>{h}</li>)}</ul>}
+          {j.data.metrics.length > 0 && (
+            <dl class="metrics">{j.data.metrics.map((m) => (<><dt>{m.label}</dt><dd>{m.value}</dd></>))}</dl>
+          )}
+          {(j.body ?? "").trim() && <div class="prose"><Content /></div>}
+          <LinkList links={j.data.links} />
+        </li>
+      ))}
+    </ol>
+  </Section>
+)}

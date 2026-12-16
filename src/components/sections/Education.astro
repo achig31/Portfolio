@@ -1,0 +1,20 @@
+---
+import Section from "../Section.astro";
+import { getEducation, formatRange } from "../../lib/content";
+const schools = await getEducation();
+---
+{schools.length > 0 && (
+  <Section id="education" title="Education">
+    <ol class="entries">
+      {schools.map((s) => (
+        <li class="entry" data-entry={s.id}>
+          <h3 class="entry-title">{s.data.credential}</h3>
+          <p class="entry-meta">
+            {[s.data.institution, formatRange(s.data.start, s.data.end, "ongoing"), s.data.location].filter(Boolean).join(" · ")}
+          </p>
+          {s.data.highlights.length > 0 && <ul>{s.data.highlights.map((h) => <li>{h}</li>)}</ul>}
+        </li>
+      ))}
+    </ol>
+  </Section>
+)}

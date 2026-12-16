@@ -1,0 +1,73 @@
+---
+// Project card, from the person's Figma mockup: a polaroid-style cream card
+// (315 × 375 as in the Figma component, 20px radius) with the cover image as
+// a rounded square inset at the top and the title centred below it in Anton.
+// No tags or year. Without a cover the square is the placeholder grey.
+// Hover grows the card from the top centre (scale ≈ 1.095, Figma Hover variant).
+import { Image } from "astro:assets";
+import { url, type Project } from "../lib/content";
+
+interface Props { project: Project; headingLevel?: "h2" | "h3" }
+const { project, headingLevel = "h2" } = Astro.props;
+const d = project.data;
+const H = headingLevel;
+const href = d.page ? url(`/projects/${project.id}/`) : undefined;
+const Tag = href ? "a" : "div";
+---
+<li class="cell" data-entry={project.id}>
+  <Tag class="card" href={href}>
+    <span class="pic">
+      {d.cover && (
+        <Image
+          class="cover"
+          src={d.cover}
+          alt={d.coverAlt ?? ""}
+          widths={[320, 640]}
+          sizes="(min-width: 1024px) 300px, (min-width: 640px) 42vw, 85vw"
+        />
+      )}
+    </span>
+    <H class="title" style={`--len: ${Math.max(d.title.length, 1)}`}>{d.title}</H>
+  </Tag>
+</li>
+
+<style>
+  .cell { list-style: none; }
+  .card {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 315 / 375;
+    container-type: inline-size;
+    padding: 3%;
+    border-radius: var(--radius-card);
+    background: var(--color-cream);
+    color: var(--color-ground);
+    text-decoration: none;
+    transform-origin: 50% 0;
+    transition: transform var(--dur) var(--ease);
+  }
+  a.card:hover { transform: scale(1.095); }
+  a.card:focus-visible { outline-offset: 6px; }
+
+  .pic {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: calc(var(--radius-card) * 0.7);
+    background: var(--color-placeholder);
+    overflow: hidden;
+  }
+  .cover { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .title {
+    flex: 1;
+    display: grid; place-items: center;
+    margin: 0; padding: 0 0.5rem;
+    font-family: var(--font-display);
+    /* Scales with the card; longer titles step down so they fit on one line. */
+    font-size: min(14cqw, calc(160cqw / var(--len)));
+    line-height: 1.05;
+    text-align: center;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
+  }
+</style>

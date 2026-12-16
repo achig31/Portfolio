@@ -1,0 +1,67 @@
+---
+// Figma Home hero: three overlapping lines.
+//   "creativity"    Instrument Serif italic 110, cream, 3px cream stroke
+//   "meets"         Impact 60, outline only (4px cream stroke, no fill)
+//   "COMPUTATION."  Impact 100 (the "." at 130), oxblood, drawn on top
+// Positions are the Figma offsets inside a 600px-wide box, written in cqw
+// (1cqw = 6px at full size) so the whole lockup scales as one piece.
+// Text comes from profile.md `design.hero`; without it, first / last name.
+import { getProfile } from "../lib/content";
+const { data: p } = await getProfile();
+const parts = p.name.trim().split(/\s+/);
+const hero = p.design.hero ?? {};
+const serif = hero.serif ?? parts[0];
+const outline = hero.outline ?? "";
+const display = hero.display ?? (parts.length > 1 ? parts.slice(1).join(" ").toUpperCase() : "");
+// A trailing full stop is set larger, as in the file.
+const m = display.match(/^(.*?)([.!?])$/);
+const displayMain = m ? m[1] : display;
+const displayEnd = m ? m[2] : "";
+const spoken = [serif, outline, display].filter(Boolean).join(" ");
+---
+<section class="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title" class="lockup">
+    <span class="sr-only">{p.name}: {spoken}</span>
+    <span class="l serif-line" aria-hidden="true">{serif}</span>
+    {outline && <span class="l outline-line" aria-hidden="true">{outline}</span>}
+    {display && (
+      <span class="l display-line" aria-hidden="true">{displayMain}<span class="end">{displayEnd}</span></span>
+    )}
+  </h1>
+</section>
+
+<style>
+  .hero {
+    min-height: clamp(200px, 51.1vw, 736px);
+    padding: clamp(28px, 4.65vw, 67px) 0 0 clamp(12px, 1.8vw, 26px);
+  }
+  .lockup {
+    container-type: inline-size;
+    position: relative;
+    width: min(600px, 100% - clamp(12px, 1.8vw, 26px));
+    aspect-ratio: 600 / 280; /* taller than Figma (246) since the lines were spaced apart */
+    margin: 0;
+  }
+  .l { position: absolute; white-space: nowrap; color: var(--color-cream); }
+
+  .serif-line {
+    left: 1.333cqw; top: 0;
+    font: italic 400 18.333cqw / 1.21 var(--font-serif);
+    -webkit-text-stroke: 0.5cqw var(--color-cream);
+    paint-order: stroke fill;
+  }
+  .outline-line {
+    left: 2.667cqw; top: 19.26cqw; /* even gap (2.5cqw ≈ 15px) under "creativity" and above "COMPUTATION." */
+    letter-spacing: 0.03em;
+    font: 400 10cqw / 1 var(--font-display);
+    color: transparent;
+    -webkit-text-stroke: 0.667cqw var(--color-cream);
+  }
+  .display-line {
+    left: 0; top: 30.1cqw;
+    font: 400 16.667cqw / 1 var(--font-display);
+    color: var(--color-oxblood-text);
+    letter-spacing: 0.045em;
+  }
+  .display-line .end { font-size: 1.3em; line-height: 0; }
+</style>

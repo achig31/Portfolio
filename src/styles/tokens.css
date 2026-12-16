@@ -1,0 +1,51 @@
+/*
+  Design tokens, taken from the Figma file "Portfolio" (frames Home, Projects,
+  Project). See design/DESIGN.md for where each one comes from.
+*/
+:root {
+  /* Colour */
+  --color-ground: #000000;      /* every frame's fill */
+  --color-cream: #eee2cb;       /* display type, contact band text and rules */
+  --color-oxblood: #501513;     /* header rule, COMPUTATION., bands */
+  --color-white: #ffffff;       /* nav */
+  --color-card: #352f2f;        /* Featured card */
+  --color-placeholder: #d9d9d9; /* project card without a cover */
+  --color-oxblood-text: #a3322b; /* COMPUTATION.: lightened from #501513 to 3:1 on black (person's choice) */
+
+  /* Type families */
+  --font-serif: "Instrument Serif", "Times New Roman", serif; /* always italic */
+  --font-display: "Anton", Impact, "Arial Narrow", sans-serif; /* stands in for Impact */
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  /* Type scale: Figma px at 1440 wide, scaled down to a floor on small screens */
+  --text-hero: clamp(56px, 7.64vw, 110px);       /* Featured, All */
+  --text-hero-serif: clamp(64px, 9.03vw, 130px); /* "projects" in All projects */
+  --text-title: clamp(40px, 6.25vw, 90px);       /* project page title */
+  --text-section: clamp(44px, 5vw, 72px);        /* about-page section headings */
+  --text-band: clamp(40px, 4.17vw, 60px);        /* Let's create */
+  --text-band-serif: clamp(50px, 5.21vw, 75px);  /* together */
+  --text-entry: clamp(26px, 2.5vw, 36px);        /* role, card title */
+  --text-nav: clamp(18px, 1.94vw, 28px);
+  --text-nav-active: clamp(22px, 2.43vw, 35px);
+  --text-tags: clamp(18px, 2.08vw, 30px);
+  --text-lead: clamp(20px, 1.67vw, 24px);
+  --text-body: 1.1875rem; /* 19px */
+  --text-small: 0.9375rem;
+
+  /* Space */
+  --gutter: clamp(20px, 2.92vw, 42px);       /* Home: lockup, Featured, band */
+  --gutter-wide: clamp(20px, 6.94vw, 100px); /* Projects grid, content pages */
+  --nav-inset: clamp(20px, 6.53vw, 94px);
+  --rule: 5px;
+  --header-h: clamp(88px, 11.4vw, 164px);
+
+  /* Radii */
+  --radius-card: 20px;
+  --radius-feature: clamp(28px, 3.47vw, 50px);
+
+  /* Motion */
+  --dur: 220ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --measure: 44rem;
+}

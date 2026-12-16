@@ -1,0 +1,12 @@
+---
+import { url, isExternal } from "../lib/content";
+interface Props { links: { label: string; url: string }[]; class?: string }
+const { links, class: className = "links" } = Astro.props;
+---
+{links.length > 0 && (
+  <ul class={className}>
+    {links.map((l) => (
+      <li><a href={url(l.url)} {...(isExternal(l.url) ? { rel: "noopener" } : {})}>{l.label}</a></li>
+    ))}
+  </ul>
+)}

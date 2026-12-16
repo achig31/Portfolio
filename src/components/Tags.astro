@@ -1,0 +1,16 @@
+---
+// Figma Project frame: tags written as one bracketed list, "[game design, animation, tags]".
+interface Props { tags: string[]; max?: number; class?: string }
+const { tags, max, class: className } = Astro.props;
+const shown = max ? tags.slice(0, max) : tags;
+const more = max && tags.length > max ? tags.length - max : 0;
+---
+{shown.length > 0 && (
+  <p class:list={["tags", className]}>
+    <span class="sr-only">Tags: </span>[{shown.join(", ")}{more > 0 && `, +${more}`}]
+  </p>
+)}
+
+<style>
+  .tags { margin: 0; font-family: var(--font-sans); font-weight: 400; }
+</style>

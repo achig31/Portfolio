@@ -1,0 +1,69 @@
+---
+// Figma: nav row (home / projects / about) right-aligned above a 5px oxblood
+// rule. The current page is set in Instrument Serif italic, the rest in Inter.
+import { getProfile, url } from "../lib/content";
+
+interface Props {
+  active?: "home" | "projects" | "about";
+  variant?: "rule" | "band";
+}
+const { active, variant = "rule" } = Astro.props;
+const { data: p } = await getProfile();
+const items = [
+  { key: "home", label: "home", href: url("/") },
+  ...(p.sections.includes("projects")
+    ? [{ key: "projects", label: "projects", href: url("/projects/") }]
+    : []),
+  { key: "about", label: "about", href: url("/about/") },
+];
+---
+<header class:list={["site-header", variant]}>
+  <a class="sr-only home-name" href={url("/")}>{p.name}</a>
+  <nav aria-label="Main">
+    <ul>
+      {items.map((i) => (
+        <li>
+          <a
+            href={i.href}
+            class:list={{ active: i.key === active }}
+            aria-current={i.key === active ? "page" : undefined}
+          >{i.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    height: var(--header-h);
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0 var(--nav-inset) calc(var(--header-h) * 0.13);
+  }
+  .site-header.rule { border-bottom: var(--rule) solid var(--color-oxblood); }
+  .site-header.band { background: var(--color-oxblood); }
+
+  ul {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(22px, 4.4vw, 63px);
+    margin: 0; padding: 0; list-style: none;
+  }
+  a {
+    color: var(--color-white);
+    font: 400 var(--text-nav) / 1.2 var(--font-sans);
+    text-decoration: none;
+  }
+  a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  a.active {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--text-nav-active);
+  }
+  .home-name:focus-visible {
+    position: absolute; left: var(--gutter); top: 1.5rem;
+    width: auto; height: auto; clip: auto; margin: 0; overflow: visible;
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+// Skills reuse the bracketed tag list from the Figma Project frame.
+import Section from "../Section.astro";
+import { getSkills } from "../../lib/content";
+const groups = await getSkills();
+---
+{groups.length > 0 && (
+  <Section id="skills" title="Skills">
+    <dl class="skills">
+      {groups.map((g) => (
+        <div class="group" data-entry={g.id}>
+          <dt class="entry-title">{g.data.group}</dt>
+          <dd>[{g.data.items.join(", ")}]</dd>
+        </div>
+      ))}
+    </dl>
+  </Section>
+)}
+
+<style>
+  .skills { margin: 0; display: grid; gap: clamp(1.5rem, 2.5vw, 2.25rem); }
+  dd { margin: 0.5rem 0 0; font-size: var(--text-tags); line-height: 1.35; }
+</style>

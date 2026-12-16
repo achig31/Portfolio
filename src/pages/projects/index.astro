@@ -1,0 +1,38 @@
+---
+// Figma frame "Projects": "All projects" heading, then a 3-column grid of
+// 315 × 375 cards with 147px column and 129px row gaps inside 100px margins.
+import Base from "../../layouts/Base.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { getProjects } from "../../lib/content";
+const projects = await getProjects();
+---
+<Base title="Projects" active="projects">
+  <h1 class="page-title"><span class="display">All</span> <span class="serif">projects</span></h1>
+  {projects.length > 0 ? (
+    <ul class="grid" data-section="projects">
+      {projects.map((p) => <ProjectCard project={p} />)}
+    </ul>
+  ) : null}
+</Base>
+
+<style>
+  .page-title {
+    margin: clamp(24px, 4vw, 57px) var(--gutter-wide) 0;
+    font-size: var(--text-hero); line-height: 1.21; color: var(--color-cream);
+  }
+  .page-title .serif { font-size: var(--text-hero-serif); }
+  .grid {
+    margin: clamp(40px, 10.3vw, 148px) var(--gutter-wide) 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 11.85%;
+    row-gap: clamp(48px, 8.96vw, 129px);
+  }
+  @media (max-width: 1023px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8%; }
+  }
+  @media (max-width: 599px) {
+    .grid { grid-template-columns: minmax(0, 1fr); padding-inline: 4%; }
+  }
+</style>

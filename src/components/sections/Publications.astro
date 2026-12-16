@@ -1,0 +1,21 @@
+---
+import Section from "../Section.astro";
+import LinkList from "../LinkList.astro";
+import { getPublications } from "../../lib/content";
+const pubs = await getPublications();
+---
+{pubs.length > 0 && (
+  <Section id="publications" title="Publications">
+    <ol class="entries">
+      {pubs.map((p) => (
+        <li class="entry" data-entry={p.id}>
+          <h3 class="entry-title">{p.data.title}</h3>
+          <p class="entry-meta">
+            {[p.data.authors.join(", "), p.data.venue, p.data.year, p.data.status].filter(Boolean).join(" · ")}
+          </p>
+          <LinkList links={p.data.links} />
+        </li>
+      ))}
+    </ol>
+  </Section>
+)}

@@ -1,0 +1,210 @@
+---
+// Home "projects" section = Figma "Featured": the serif italic heading and a
+// wide #352f2f card (radius 50, 1223 of 1440 wide, centred). The card is a
+// slideshow: each featured project's cover image fills it, with the title,
+// tags and "view project →" on a dark fade at the bottom. It crossfades to
+// the next project every few seconds, pauses on hover/focus, has a small next
+// arrow on the card and dots under it, and doesn't auto-play under reduced motion. A project
+// without a cover shows its title large on the card colour until one is added.
+// The full list lives on /projects/.
+import { Image } from "astro:assets";
+import Tags from "../Tags.astro";
+import { getFeaturedProjects, url } from "../../lib/content";
+const projects = await getFeaturedProjects();
+const many = projects.length > 1;
+---
+{projects.length > 0 && (
+  <section id="projects" class="featured" data-section="projects" aria-labelledby="featured-heading">
+    <h2 id="featured-heading" class="serif heading">Featured</h2>
+    <div class="show" data-slideshow aria-roledescription="carousel" aria-label="Featured projects">
+      <div class="stage">
+      <ul class="slides" aria-live="off">
+        {projects.map((p, i) => {
+          const d = p.data;
+          const Tag = d.page ? "a" : "div";
+          const pic = d.featureImage ?? d.cover;
+          const picAlt = d.featureImage ? d.featureImageAlt : d.coverAlt;
+          return (
+            <li
+              class:list={["slide", { active: i === 0 }]}
+              data-entry={p.id}
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${projects.length}: ${d.title}`}
+              aria-hidden={i === 0 ? undefined : "true"}
+            >
+              <Tag class:list={["card", { "has-cover": pic }]} href={d.page ? url(`/projects/${p.id}/`) : undefined} tabindex={i === 0 ? undefined : -1}>
+                {pic
+                  ? <Image class="cover" src={pic} alt={picAlt ?? ""} widths={[800, 1600]} sizes="(min-width: 1024px) 1223px, 92vw" loading={i === 0 ? "eager" : "lazy"} />
+                  : <span class="no-cover display" aria-hidden="true">{d.title}</span>}
+                <span class="text">
+                  <h3 class="title display">{d.title}</h3>
+                  {d.page && <span class="more" aria-hidden="true">view project →</span>}
+                </span>
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+      {many && <button type="button" class="next" data-next aria-label="Next project">→</button>}
+      </div>
+      {many && (
+        <>
+          <div class="dots">
+            {projects.map((p, i) => (
+              <button type="button" class:list={["dot", { active: i === 0 }]} data-dot={i} aria-label={`Show ${p.data.title}`} aria-current={i === 0 ? "true" : undefined}></button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+    <p class="all"><a href={url("/projects/")}>All <span class="serif">projects</span></a></p>
+  </section>
+)}
+
+<script>
+  const INTERVAL = 5000;
+  for (const show of document.querySelectorAll<HTMLElement>("[data-slideshow]")) {
+    const slides = [...show.querySelectorAll<HTMLElement>(".slide")];
+    const dots = [...show.querySelectorAll<HTMLButtonElement>(".dot")];
+    if (slides.length < 2) continue;
+    let current = 0;
+    let timer: number | undefined;
+    let paused = false;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const go = (n: number) => {
+      current = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const on = i === current;
+        s.classList.toggle("active", on);
+        if (on) s.removeAttribute("aria-hidden"); else s.setAttribute("aria-hidden", "true");
+        const link = s.querySelector<HTMLElement>(".card");
+        if (link) { if (on) link.removeAttribute("tabindex"); else link.setAttribute("tabindex", "-1"); }
+      });
+      dots.forEach((d, i) => {
+        d.classList.toggle("active", i === current);
+        if (i === current) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
+      });
+    };
+    const stop = () => { window.clearInterval(timer); timer = undefined; };
+    const start = () => {
+      stop();
+      if (!paused && !reduce.matches && !document.hidden) timer = window.setInterval(() => go(current + 1), INTERVAL);
+    };
+
+    show.querySelector("[data-next]")?.addEventListener("click", () => { go(current + 1); start(); });
+    dots.forEach((d, i) => d.addEventListener("click", () => { go(i); start(); }));
+    show.addEventListener("mouseenter", () => { paused = true; stop(); });
+    show.addEventListener("mouseleave", () => { paused = false; start(); });
+    show.addEventListener("focusin", () => { paused = true; stop(); });
+    show.addEventListener("focusout", (e) => {
+      if (!show.contains(e.relatedTarget as Node | null)) { paused = false; start(); }
+    });
+    document.addEventListener("visibilitychange", start);
+    reduce.addEventListener("change", start);
+    start();
+  }
+</script>
+
+<style>
+  .featured { padding: clamp(16px, 3.1vw, 45px) var(--gutter) 0; }
+  .heading { font-size: var(--text-hero); line-height: 1.21; color: var(--color-cream); }
+
+  .show {
+    margin: clamp(40px, 11.4vw, 164px) auto 0;
+    width: min(100%, 84.93vw);
+  }
+  .slides {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; /* every slide sits in the same cell; only the active one is visible */
+  }
+  .slide {
+    grid-area: 1 / 1;
+    opacity: 0; visibility: hidden;
+    transition: opacity 700ms var(--ease), visibility 0s linear 700ms;
+  }
+  .slide.active {
+    opacity: 1; visibility: visible;
+    transition: opacity 700ms var(--ease), visibility 0s;
+  }
+
+  .card {
+    position: relative;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    aspect-ratio: 1223 / 600;
+    min-height: 320px;
+    border-radius: var(--radius-feature);
+    background: var(--color-card);
+    color: var(--color-cream);
+    text-decoration: none;
+    overflow: hidden;
+  }
+  a.card:focus-visible { outline-offset: 8px; }
+
+  .cover {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 600ms var(--ease);
+  }
+  a.card:hover .cover { transform: scale(1.03); }
+
+  /* Stand-in until the project has a cover image */
+  .no-cover {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    padding: 0 6%;
+    font-size: clamp(64px, 11vw, 170px); line-height: 0.95; text-align: center;
+    color: rgb(238 226 203 / 0.08);
+    overflow-wrap: break-word;
+  }
+
+  .text {
+    position: relative;
+    display: flex; flex-direction: column; gap: 0.75rem;
+    padding: clamp(28px, 4.4vw, 64px);
+    padding-top: clamp(80px, 10vw, 140px);
+    background: linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0));
+  }
+  .title { font-size: var(--text-title); line-height: 1.05; }
+  .text :global(.feature-tags) { font-size: var(--text-tags); line-height: 1.3; }
+  .more { font-family: var(--font-serif); font-style: italic; font-size: var(--text-nav-active); }
+  a.card:hover .more { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+
+  .stage { position: relative; }
+  /* Small "next" arrow on the right edge of the card */
+  .next {
+    position: absolute; z-index: 1;
+    top: 50%; right: clamp(14px, 2vw, 28px); transform: translateY(-50%);
+    width: clamp(40px, 3.6vw, 52px); aspect-ratio: 1; padding: 0; cursor: pointer;
+    display: grid; place-items: center;
+    border: 2px solid var(--color-cream); border-radius: 50%;
+    background: rgb(0 0 0 / 0.45); color: var(--color-cream);
+    font: 400 clamp(18px, 1.6vw, 24px) / 1 var(--font-sans);
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .next:hover { background: var(--color-cream); color: var(--color-ground); }
+  .next:focus-visible { outline-offset: 4px; }
+  .dots { display: flex; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; }
+  .dot {
+    width: 12px; height: 12px; padding: 0; cursor: pointer;
+    border: 2px solid var(--color-cream); border-radius: 50%;
+    background: transparent;
+    transition: background var(--dur) var(--ease);
+  }
+  .dot.active { background: var(--color-cream); }
+
+  .all {
+    width: min(100%, 84.93vw); margin: 32px auto 0; text-align: right;
+    font: 400 var(--text-entry) / 1.2 var(--font-display);
+  }
+  .all a { text-decoration: none; color: var(--color-cream); }
+  .all a:hover { text-decoration: underline; }
+  .all .serif { font-size: 1.15em; }
+
+  @media (max-width: 800px) {
+    .card { aspect-ratio: 4 / 5; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .slide.active, .cover { transition: none; }
+  }
+</style>

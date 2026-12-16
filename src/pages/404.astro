@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import { url } from "../lib/content";
+---
+<Base title="Page not found">
+  <h1 class="page-title"><span class="display">Lost</span> <span class="serif">here</span></h1>
+  <p class="text">That page doesn’t exist. <a href={url("/")}>Go to the home page</a> or see <a href={url("/projects/")}>all projects</a>.</p>
+</Base>
+
+<style>
+  .page-title { margin: clamp(24px, 4vw, 57px) var(--gutter-wide) 0; font-size: var(--text-hero); line-height: 1.21; }
+  .page-title .serif { font-size: var(--text-hero-serif); }
+  .text { margin: 2rem var(--gutter-wide) 0; font-size: var(--text-lead); }
+</style>

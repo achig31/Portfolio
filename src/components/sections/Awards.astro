@@ -1,0 +1,20 @@
+---
+import Section from "../Section.astro";
+import LinkList from "../LinkList.astro";
+import { getAwards } from "../../lib/content";
+const awards = await getAwards();
+---
+{awards.length > 0 && (
+  <Section id="awards" title="Awards">
+    <ul class="entries">
+      {awards.map((a) => (
+        <li class="entry" data-entry={a.id}>
+          <h3 class="entry-title">{a.data.title}</h3>
+          <p class="entry-meta">{[a.data.issuer, a.data.year].filter(Boolean).join(" · ")}</p>
+          {a.data.summary && <p>{a.data.summary}</p>}
+          <LinkList links={a.data.links} />
+        </li>
+      ))}
+    </ul>
+  </Section>
+)}

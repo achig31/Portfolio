@@ -1,0 +1,50 @@
+---
+// Page shell: head meta, skip link, the Figma nav header, and the
+// "Let's create together" contact band that ends every Figma frame.
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource/anton/latin-400.css";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-600.css";
+import "../styles/global.css";
+import SiteHeader from "../components/SiteHeader.astro";
+import ContactBand from "../components/ContactBand.astro";
+import { getProfile, url } from "../lib/content";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** which nav item is the current page */
+  active?: "home" | "projects" | "about";
+  /** "band": header sits inside an oxblood band (project pages) */
+  header?: "rule" | "band";
+}
+const profile = await getProfile();
+const { title, description, active, header = "rule" } = Astro.props;
+// Tab title: "<seo.title> | <page>", e.g. "Anoushka C | About"; the home page is "Home".
+const pageTitle = `${profile.data.seo.title ?? profile.data.name} | ${title ?? "Home"}`;
+const pageDescription = description ?? profile.data.seo.description ?? profile.data.headline;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader active={active} variant={header} />
+    <main id="main">
+      <slot />
+    </main>
+    <ContactBand />
+  </body>
+</html>
