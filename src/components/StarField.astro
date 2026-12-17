@@ -1,0 +1,334 @@
+---
+// Home hero star field. A grid of faint cream dots covers the hero; near the
+// cursor they bloom into Anoushka's star (design/stars/star.svg), oxblood when
+// dim and cream when fully lit. About one dot in seven is an "anchor": anchors
+// bloom larger and lit anchors join up with thin constellation lines. A lit
+// star holds for 2 s, then fades over 1 s. When the mouse is idle (and always
+// on touch screens) an invisible cursor wanders the hero. Scrolling down makes
+// most anchors (fallChance) fall, streak and fade out; scrolling back up
+// reverses it.
+// Under reduced motion it is a still field: resting dots, dim small anchors.
+//
+// Plain Canvas 2D, no library. The canvas is fixed to the viewport and sits
+// behind everything (z-index -1; the body's own black is dropped on this page
+// so the canvas shows through, html keeps the same black). It never takes
+// clicks: pointer moves are read on window. Tunable numbers are in CONFIG.
+// The hero it covers is the element marked [data-star-hero].
+---
+<canvas class="star-field" aria-hidden="true"></canvas>
+
+<style is:global>
+  body:has(> main .star-field) { background: transparent; }
+  .star-field {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: -1;
+    pointer-events: none;
+    display: block;
+  }
+</style>
+
+<script>
+  const CONFIG = {
+    spacing: 26,            // px between grid dots
+    cursorRadius: 95,       // px around the cursor that blooms
+    anchorChance: 0.14,     // share of dots that are anchor stars
+    fallChance: 0.85,       // share of anchors that fall on scroll (the rest stay put)
+    ordinaryStrength: 0.35, // how brightly ordinary dots stay lit (anchors: 1)
+    hold: 2,                // seconds a lit star stays fully lit
+    fade: 1,                // seconds it then takes to fade out
+    linkDistance: 90,       // px: max length of a constellation line
+    lineWidth: 0.8,         // px: constellation line width
+    starScale: 1,           // overall star size (1 = 100%)
+    anchorScale: 1.4,       // anchors are drawn this much larger
+    idleDelay: 2.5,         // seconds without mouse movement before wandering
+    fallStart: 20,          // px of scroll before stars start to fall
+    fallLength: 0.75,       // share of the hero's height scrolled for all to fall
+    maxDpr: 2,              // device pixel ratio cap
+    resizeDebounce: 150,    // ms
+    dim: [190, 62, 52],     // oxblood: colour of a barely lit star
+    lit: [238, 226, 203],   // cream: colour of a fully lit star
+    dot: [238, 226, 203],   // colour of the resting grid dots
+  };
+
+  // design/stars/star.svg, its <path> only (100 x 100 viewBox).
+  const STAR_D =
+    "M48.0916 2.08705C48.6775 0.218146 51.3225 0.218144 51.9084 2.08705L61.9088 33.9844C62.1703 34.8184 62.9431 35.386 63.8172 35.386H96.327C98.2471 35.386 99.0639 37.8288 97.53 38.9838L71.1076 58.8788C70.4315 59.3879 70.149 60.2674 70.4022 61.0749L80.4654 93.1726C81.0471 95.0278 78.9072 96.5381 77.354 95.3686L51.203 75.6779C50.4907 75.1415 49.5093 75.1415 48.797 75.6779L22.646 95.3686C21.0928 96.5381 18.9529 95.0278 19.5346 93.1726L29.5978 61.0749C29.851 60.2674 29.5685 59.3879 28.8924 58.8788L2.46998 38.9838C0.936082 37.8288 1.75291 35.386 3.67301 35.386H36.1828C37.0569 35.386 37.8297 34.8184 38.0912 33.9844L48.0916 2.08705Z";
+  // The star spins around the centre of its five tips, not the box centre.
+  const STAR_CX = 50, STAR_CY = 53, STAR_R = 52;
+
+  type RGB = number[];
+  interface Dot {
+    x: number; y: number; anchor: boolean; falls: boolean; rot: number; phase: number; twinkler: boolean;
+    energy: number; memory: number; litAt: number; delay: number; fall: number; drift: number;
+    q: number; mem: number; sx: number; sy: number; alpha: number;
+  }
+
+  const TAU = Math.PI * 2;
+  const rand = (a = 1, b?: number) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
+  const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+  const smooth = (x: number) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  const mix = (a: RGB, b: RGB, t: number): RGB => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t);
+  const rgba = (c: RGB, a: number) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+
+  const canvas = document.querySelector<HTMLCanvasElement>(".star-field");
+  const heroEl = document.querySelector<HTMLElement>("[data-star-hero]");
+  const ctx = canvas?.getContext("2d");
+
+  if (canvas && heroEl && ctx) {
+    const STAR = new Path2D(STAR_D);
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let reduced = motionQuery.matches;
+
+    let W = 0, H = 0;
+    let hero = { top: 0, height: 0, width: 0 };
+    let dots: Dot[] = [];
+    let anchors: Dot[] = [];
+    let fallers: Dot[] = [];
+    const pointer = { x: -9999, y: -9999, inside: false, lastMove: -1e9 };
+    let heroVisible = true;
+    let raf = 0;
+
+    // Canvas size: the viewport (minus scrollbar), drawn at up to 2x density.
+    function sizeCanvas() {
+      W = document.documentElement.clientWidth;
+      H = window.innerHeight;
+      const dpr = Math.min(CONFIG.maxDpr, window.devicePixelRatio || 1);
+      canvas!.width = Math.round(W * dpr);
+      canvas!.height = Math.round(H * dpr);
+      canvas!.style.width = W + "px";
+      canvas!.style.height = H + "px";
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Lay the dots out over the hero, in page coordinates.
+    function buildGrid() {
+      const r = heroEl!.getBoundingClientRect();
+      hero = { top: r.top + window.scrollY, height: r.height, width: W };
+      const s = CONFIG.spacing;
+      const cols = Math.max(0, Math.floor((W - s) / s));
+      const rows = Math.max(0, Math.floor((hero.height - s) / s));
+      const ox = (W - (cols - 1) * s) / 2;
+      const oy = hero.top + (hero.height - (rows - 1) * s) / 2;
+      dots = [];
+      for (let j = 0; j < rows; j++) {
+        for (let i = 0; i < cols; i++) {
+          const anchor = Math.random() < CONFIG.anchorChance;
+          dots.push({
+            x: ox + i * s, y: oy + j * s,
+            anchor,
+            falls: anchor && Math.random() < CONFIG.fallChance,
+            rot: rand(TAU), phase: rand(TAU),
+            twinkler: Math.random() < 0.015, // a few resting dots twinkle a bit more
+            energy: 0, memory: 0, litAt: -1e9,
+            delay: Math.random(),             // when it starts to fall
+            fall: rand(0.5, 1) * hero.height,
+            drift: rand(-0.07, 0.07) * W,
+            q: 0, mem: 0, sx: 0, sy: 0, alpha: 1,
+          });
+        }
+      }
+      anchors = dots.filter((d) => d.anchor);
+      fallers = anchors.filter((d) => d.falls);
+    }
+
+    // Brightness a dot remembers: full for `hold` seconds, then fading.
+    function remembered(d: Dot, now: number) {
+      const age = (now - d.litAt) / 1000;
+      if (age < CONFIG.hold) return d.memory;
+      if (age > CONFIG.hold + CONFIG.fade) return 0;
+      return d.memory * (1 - (age - CONFIG.hold) / CONFIG.fade);
+    }
+
+    const fallProgress = (scrollY: number) =>
+      clamp((scrollY - CONFIG.fallStart) / (hero.height * CONFIG.fallLength), 0, 1);
+    const fallen = (d: Dot, p: number) => clamp(p * 1.7 - d.delay * 0.7, 0, 1);
+    const allGone = (p: number) => fallers.every((d) => fallen(d, p) >= 1);
+
+    function drawStar(x: number, y: number, size: number, rot: number, colour: RGB, alpha: number) {
+      const k = size / STAR_R;
+      ctx!.save();
+      ctx!.translate(x, y);
+      ctx!.rotate(rot);
+      ctx!.scale(k, k);
+      ctx!.translate(-STAR_CX, -STAR_CY);
+      ctx!.fillStyle = rgba(colour, alpha);
+      ctx!.fill(STAR);
+      ctx!.restore();
+    }
+
+    function drawDot(x: number, y: number, alpha: number) {
+      ctx!.fillStyle = rgba(CONFIG.dot, alpha);
+      ctx!.beginPath();
+      ctx!.arc(x, y, 1, 0, TAU);
+      ctx!.fill();
+    }
+
+    // A tapering tail behind a falling star, pointing back along its path.
+    function drawStreak(d: Dot) {
+      const vx = d.drift, vy = 2 * d.fall * d.q;
+      const speed = Math.hypot(vx, vy) || 1;
+      const ux = vx / speed, uy = vy / speed;
+      const len = 10 + d.q * 56;
+      for (let k = 0; k < 6; k++) {
+        const f0 = k / 6, f1 = (k + 1) / 6;
+        ctx!.strokeStyle = rgba(CONFIG.lit, (1 - f0) * 0.5 * d.alpha);
+        ctx!.lineWidth = 1.8 * (1 - f0) + 0.2;
+        ctx!.beginPath();
+        ctx!.moveTo(d.sx - ux * len * f0, d.sy - uy * len * f0);
+        ctx!.lineTo(d.sx - ux * len * f1, d.sy - uy * len * f1);
+        ctx!.stroke();
+      }
+    }
+
+    // Reduced motion: resting dots, anchors as small dim stars. No animation.
+    function drawStill() {
+      ctx!.clearRect(0, 0, W, H);
+      const scrollY = window.scrollY;
+      for (const d of dots) {
+        const y = d.y - scrollY;
+        if (y < -20 || y > H + 20) continue;
+        if (d.anchor) drawStar(d.x, y, 3.2 * CONFIG.starScale, d.rot, CONFIG.dim, 0.55);
+        else drawDot(d.x, y, 0.2);
+      }
+    }
+
+    function frame(now: number) {
+      raf = 0;
+      ctx!.clearRect(0, 0, W, H);
+      const scrollY = window.scrollY;
+      const p = fallProgress(scrollY);
+
+      // Hero off screen and every falling star gone: stop until it returns.
+      if (!heroVisible && allGone(p)) return;
+
+      // Where the cursor is, in page coordinates. When idle, it wanders.
+      let cx = pointer.x, cy = pointer.y + scrollY, active = pointer.inside;
+      if (now - pointer.lastMove > CONFIG.idleDelay * 1000) {
+        active = true;
+        cx = W / 2 + Math.cos(now * 0.00045) * W * 0.4 + Math.sin(now * 0.0013) * 40;
+        cy = hero.top + hero.height / 2 + Math.sin(now * 0.0007) * hero.height * 0.4;
+      }
+      const R = CONFIG.cursorRadius;
+
+      // 1. Update every dot.
+      for (const d of dots) {
+        d.q = d.falls ? fallen(d, p) : 0; // how far it has fallen
+        let pull = 0;
+        if (active && d.q < 0.02) {
+          const dist = Math.hypot(d.x - cx, d.y - cy);
+          pull = Math.max(0, 1 - dist / R);
+          pull *= pull;
+        }
+        d.energy = Math.max(pull, d.energy + (pull - d.energy) * 0.12);
+        if (pull > 0) {
+          const v = pull * (d.anchor ? 1 : CONFIG.ordinaryStrength);
+          if (v > remembered(d, now) + 0.01) { d.memory = v; d.litAt = now; }
+        }
+        d.mem = remembered(d, now);
+        // Falling anchors drop with gravity and drift sideways.
+        d.sx = d.x + d.drift * d.q;
+        d.sy = d.y + d.fall * d.q * d.q - scrollY;
+        d.alpha = 1 - smooth((d.q - 0.35) / 0.6);
+      }
+
+      // 2. Constellation lines between lit anchors that haven't started falling.
+      const lit = anchors.filter((d) => d.mem > 0.25 && d.q < 0.02 && d.sy > -60 && d.sy < H + 60);
+      ctx!.lineWidth = CONFIG.lineWidth;
+      for (let a = 0; a < lit.length; a++) {
+        for (let b = a + 1; b < lit.length; b++) {
+          const P = lit[a], Q = lit[b];
+          const dist = Math.hypot(P.sx - Q.sx, P.sy - Q.sy);
+          if (dist < CONFIG.linkDistance) {
+            ctx!.strokeStyle = rgba(CONFIG.lit, Math.min(P.mem, Q.mem) * 0.45 * (1 - dist / CONFIG.linkDistance));
+            ctx!.beginPath(); ctx!.moveTo(P.sx, P.sy); ctx!.lineTo(Q.sx, Q.sy); ctx!.stroke();
+          }
+        }
+      }
+
+      // 3. Dots, stars and falling streaks.
+      for (const d of dots) {
+        if (d.sy < -60 || d.sy > H + 60 || d.alpha <= 0.01) continue;
+        let v = Math.max(d.energy, d.mem * 0.8);
+        if (d.q > 0) { v = Math.max(v, 0.75); drawStreak(d); }
+        if (v < 0.05) {
+          const tw = 0.16 + 0.09 * Math.sin(now * 0.002 + d.phase)
+            + (d.twinkler ? 0.25 * (0.5 + 0.5 * Math.sin(now * 0.0011 + d.phase)) : 0);
+          drawDot(d.sx, d.sy, tw);
+          continue;
+        }
+        const size = (1.8 + v * 9.5) * (d.anchor ? CONFIG.anchorScale : 1) * CONFIG.starScale * (1 - d.q * 0.6);
+        const colour = mix(CONFIG.dim, CONFIG.lit, Math.min(1, v * 1.3));
+        drawStar(d.sx, d.sy, size, d.rot + v * 1.2 + d.q * 5, colour, Math.min(1, 0.3 + v) * d.alpha);
+      }
+
+      schedule();
+    }
+
+    function schedule() {
+      if (!raf && !reduced && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    function render() {
+      if (reduced) { stop(); drawStill(); }
+      else schedule();
+    }
+
+    // Pointer: only a mouse counts as a cursor; touch screens keep wandering.
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.inside = true;
+      pointer.lastMove = performance.now();
+      if (!heroVisible) schedule();
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { pointer.inside = false; });
+
+    // Scrolling drives the fall (and redraws the still field).
+    window.addEventListener("scroll", () => {
+      if (reduced) drawStill(); else schedule();
+    }, { passive: true });
+
+    // Pause when the tab is hidden.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop(); else render();
+    });
+
+    // Stop when the hero is off screen (frame() finishes the last falls first).
+    new IntersectionObserver((entries) => {
+      heroVisible = entries[entries.length - 1].isIntersecting;
+      if (heroVisible) render();
+    }).observe(heroEl);
+
+    // Rebuild the grid on resize, debounced. A height-only change (mobile
+    // address bar) just resizes the canvas, so the stars don't reshuffle.
+    let resizeTimer = 0;
+    function onResize() {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        const oldW = W, oldHero = hero;
+        sizeCanvas();
+        const r = heroEl!.getBoundingClientRect();
+        if (W !== oldW || Math.abs(r.height - oldHero.height) > 1 || Math.abs(r.top + window.scrollY - oldHero.top) > 1) buildGrid();
+        if (reduced) drawStill(); else schedule();
+      }, CONFIG.resizeDebounce);
+    }
+    window.addEventListener("resize", onResize);
+    new ResizeObserver(onResize).observe(heroEl);
+
+    motionQuery.addEventListener("change", () => {
+      reduced = motionQuery.matches;
+      render();
+    });
+
+    sizeCanvas();
+    buildGrid();
+    render();
+  }
+</script>

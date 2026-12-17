@@ -4,11 +4,13 @@
 // the rest are on /about/.
 import Base from "../layouts/Base.astro";
 import HeroLockup from "../components/HeroLockup.astro";
+import StarField from "../components/StarField.astro";
 import Projects from "../components/sections/Projects.astro";
 import { getProfile } from "../lib/content";
 const { data: p } = await getProfile();
 ---
 <Base active="home">
   <HeroLockup />
+  <StarField />
   {p.sections.includes("projects") && <Projects />}
 </Base>

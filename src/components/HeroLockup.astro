@@ -3,8 +3,9 @@
 //   "creativity"    Instrument Serif italic 110, cream, 3px cream stroke
 //   "meets"         Impact 60, outline only (4px cream stroke, no fill)
 //   "COMPUTATION."  Impact 100 (the "." at 130), oxblood, drawn on top
-// Positions are the Figma offsets inside a 600px-wide box, written in cqw
-// (1cqw = 6px at full size) so the whole lockup scales as one piece.
+// Vertical positions are the Figma offsets inside a 600px-wide box, in cqw
+// so the whole lockup scales as one piece (now up to 810px wide, 1.35x). Each
+// line is centred horizontally, and the lockup is centred in the hero.
 // Text comes from profile.md `design.hero`; without it, first / last name.
 import { getProfile } from "../lib/content";
 const { data: p } = await getProfile();
@@ -19,7 +20,7 @@ const displayMain = m ? m[1] : display;
 const displayEnd = m ? m[2] : "";
 const spoken = [serif, outline, display].filter(Boolean).join(" ");
 ---
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero" aria-labelledby="hero-title" data-star-hero>
   <h1 id="hero-title" class="lockup">
     <span class="sr-only">{p.name}: {spoken}</span>
     <span class="l serif-line" aria-hidden="true">{serif}</span>
@@ -33,32 +34,33 @@ const spoken = [serif, outline, display].filter(Boolean).join(" ");
 <style>
   .hero {
     min-height: clamp(200px, 51.1vw, 736px);
-    padding: clamp(28px, 4.65vw, 67px) 0 0 clamp(12px, 1.8vw, 26px);
+    padding: clamp(28px, 4.65vw, 67px) clamp(12px, 1.8vw, 26px) 0;
   }
   .lockup {
     container-type: inline-size;
     position: relative;
-    width: min(600px, 100% - clamp(12px, 1.8vw, 26px));
+    width: min(810px, 100%); /* 1.35x the Figma 600px box; every size is in cqw so it all scales together */
     aspect-ratio: 600 / 280; /* taller than Figma (246) since the lines were spaced apart */
-    margin: 0;
+    margin: 0 auto; /* centred in the hero */
   }
-  .l { position: absolute; white-space: nowrap; color: var(--color-cream); }
+  /* Every line is centred on the lockup's centre line; only `top` differs. */
+  .l { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; color: var(--color-cream); }
 
   .serif-line {
-    left: 1.333cqw; top: 0;
+    top: 0;
     font: italic 400 18.333cqw / 1.21 var(--font-serif);
     -webkit-text-stroke: 0.5cqw var(--color-cream);
     paint-order: stroke fill;
   }
   .outline-line {
-    left: 2.667cqw; top: 19.26cqw; /* even gap (2.5cqw ≈ 15px) under "creativity" and above "COMPUTATION." */
+    top: 19.26cqw; /* even gap (2.5cqw ≈ 15px) under "creativity" and above "COMPUTATION." */
     letter-spacing: 0.03em;
     font: 400 10cqw / 1 var(--font-display);
     color: transparent;
     -webkit-text-stroke: 0.667cqw var(--color-cream);
   }
   .display-line {
-    left: 0; top: 30.1cqw;
+    top: 30.1cqw;
     font: 400 16.667cqw / 1 var(--font-display);
     color: var(--color-oxblood-text);
     letter-spacing: 0.045em;

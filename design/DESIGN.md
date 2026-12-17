@@ -26,8 +26,9 @@ Read via the Figma plugin API in the browser (signed in, read-only).
 
 | Figma node | Site | Notes |
 |---|---|---|
-| Home `4:22`: nav, rule `15:5` | `SiteHeader.astro` | Nav right-aligned, current page in serif italic 35, others Inter 28, white; 5px #501513 rule at 164px |
-| Home: creativity / meets / COMPUTATION. | `HeroLockup.astro` | Offsets copied into cqw units; the text comes from `profile.design.hero` |
+| Home `4:22`: nav, rule `15:5` | `SiteHeader.astro` | Nav right-aligned, current page in serif italic 35, others Inter 28, white; 5px #501513 rule at 164px in the file, raised to 120px (`--header-h`, 2026-12-17, person's request) |
+| Home: creativity / meets / COMPUTATION. | `HeroLockup.astro` | Vertical offsets copied into cqw units; every line centred on one shared centre line and the lockup centred in the hero (2026-12-17; the file had them left-aligned at staggered offsets). Scaled up 1.35× as one piece (max width 600 → 810px), at the person's request. The text comes from `profile.design.hero` |
+| (added) hero star field | `StarField.astro` | Home page only; see Motion below |
 | Home: "Section height" (900) | `.hero` min-height | 736px under the header at 1440 |
 | Home: Featured + Rectangle 2 | `sections/Projects.astro` | #352f2f, radius 50, 1223/1440 wide, centred. The file's card is empty; its content reuses the Project header (title + "[tags]") |
 | Projects `24:30` | `pages/projects/index.astro` (new route `/projects/`) | "All" Anton 110 + "projects" serif 130; 3 columns, 147/129 gaps, 100px margins |
@@ -61,8 +62,44 @@ Type: Instrument Serif italic (as in Figma), **Anton in place of Impact**
 (Impact can't be bundled, and it's missing on Android and Linux; chosen by
 the person), and Inter. All are self-hosted via @fontsource with Latin
 subsets. Sizes are the Figma px at 1440, `clamp()`ed down (see tokens.css).
-Radii: card 20, feature 50. Motion: 220ms ease-out, used only for card hover
-scale, and disabled under reduced motion.
+Radii: card 20, feature 50. Motion: 220ms ease-out for card hover scale, and
+disabled under reduced motion. The one other motion is the home hero's star
+field (below).
+
+## Hero star field (`src/components/StarField.astro`)
+
+Added 2026-12-17, ported from a p5.js sketch to plain Canvas 2D (no library).
+All tunable numbers are in `CONFIG` at the top of the component's script.
+
+- **Grid:** faint cream dots (1px, gently twinkling) every 26px over the hero.
+- **Bloom:** dots within 95px of the cursor bloom into the star, spinning
+  slightly as they grow. A star is oxblood `rgb(190,62,52)` when dim and turns
+  cream #eee2cb when fully lit (look C: one shape, no inner core).
+- **Constellation:** 14% of dots are anchors, drawn 1.4× larger and lit at full
+  strength (ordinary dots 35%). Lit anchors within 90px are joined by 0.8px
+  cream lines.
+- **Trail:** a lit star holds for 2 s, then fades over 1 s.
+- **Idle wander:** after 2.5 s without mouse movement, and always on touch
+  screens, an invisible cursor drifts around the hero on a looping path.
+- **Falling on scroll:** over the first 75% of the hero's height, 85% of the
+  anchors (`fallChance`; the rest stay put), staggered, fall with gravity, drift sideways, spin, trail a short tapering
+  cream streak, shrink and fade out before the Featured section. Scrolling up
+  reverses it.
+- **Layering:** a viewport-fixed canvas at z-index −1, behind the lockup and
+  the Featured card; `pointer-events: none`, `aria-hidden`. Pointer moves are
+  read on `window`. On the home page the body's black is dropped so the canvas
+  shows through (html keeps the same black).
+- **Performance:** device pixel ratio capped at 2; drawing stops when the hero
+  is off screen and every star has fallen, and while the tab is hidden; the
+  grid is rebuilt on resize (debounced).
+- **Reduced motion:** a still field: resting dots, anchors as small dim
+  oxblood stars; no cursor reaction, no wander, no falling.
+
+## Assets
+
+- `design/stars/star.svg`: the person's rounded five-point star (100 × 100
+  viewBox). Only its `<path>` is used, inlined in `StarField.astro`; it spins
+  around the centre of its five tips (50, 53), radius 52.
 
 ## Design extensions
 

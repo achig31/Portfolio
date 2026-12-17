@@ -39,7 +39,7 @@
   --gutter-wide: clamp(20px, 6.94vw, 100px); /* Projects grid, content pages */
   --nav-inset: clamp(20px, 6.53vw, 94px);
   --rule: 5px;
-  --header-h: clamp(88px, 11.4vw, 164px);
+  --header-h: clamp(68px, 8.33vw, 120px); /* raised from Figma's 164 (person's request, 2026-12-17) */
 
   /* Radii */
   --radius-card: 20px;
