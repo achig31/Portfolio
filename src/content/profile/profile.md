@@ -23,8 +23,23 @@ design:
     - { label: "UI/UX", tags: ["UI/UX", "UI/UX Design"] }
     - "Animation"
 ---
-Hello! I’m an Entertainment Technology student at UT Austin focused on building interactive digital experiences. My main interests are game design, development, systems design, and UI/UX in games, along with virtual reality and immersive experiences.
+<!-- Highlight classes (styled in components/sections/About.astro):
+     hi-wave = big waving serif · hi-name = display-font name ·
+     hi-hl + hl-1/2/3 = coloured highlighter swipe in Instrument Serif ·
+     hi-sparkle = soft particles drifting up · hi-em = Instrument Serif in cream ·
+     hi-label = small section heading · hi-chip = tilted sticker.
+     Skills come from src/content/skills/ and are drawn under these. -->
+<p class="hi-hello"><span class="hi-wave">Hello!</span></p>
 
-My work centers on the intersection of technical development and immersive design, where I explore how gameplay systems, interactive environments, and thoughtful design come together to create engaging digital worlds.
+I’m <span class="hi-name">Anoushka Chigullapalli</span>, an **Arts and Entertainment Technologies** student at UT Austin passionate about the intersection of <span class="hi-hl hl-1">art</span>, <span class="hi-hl hl-2">design</span>, and <span class="hi-hl hl-3">technology</span>. I love using my creative and technical skills to design and develop engaging, interactive work that <span class="hi-sparkle">brings ideas to life</span>.
 
-I’m especially interested in game design and development, interactive and immersive content, virtual reality, and healthcare technology.
+My work centers on exploring how <span class="hi-em">interactive systems</span>, <span class="hi-em">thoughtful design</span>, and <span class="hi-em">emerging technologies</span> can shape the way people experience and engage with the world around them. I enjoy bridging art and engineering in development, turning concepts into immersive, functional, and meaningful experiences.
+
+<h2 class="hi-label">Areas of interest</h2>
+
+<ul class="hi-chips">
+  <li class="hi-chip">game design &amp; development</li>
+  <li class="hi-chip">interactive entertainment</li>
+  <li class="hi-chip">immersive experiences</li>
+  <li class="hi-chip">healthcare technology</li>
+</ul>

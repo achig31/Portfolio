@@ -4,31 +4,40 @@
 // pattern ("All" condensed + "projects" serif) for "About me" (in
 // pages/about.astro) and Inter text in the 100px margin.
 // Right column: the pixel-art avatar. On hover (or tap/focus) it shrinks a
-// little and five objects (laptop, cursor, pencil, controller, palette) pop
+// little and six objects (laptop, cursor, pencil, controller, palette, tower) pop
 // in around it. The
 // PNGs live in public/about/ and are served as-is (no resizing, so the
 // pixels stay crisp). Each one is optional: missing files are left out, and
 // with no avatar.png the text simply takes the full width.
 import fs from "node:fs";
 import { render } from "astro:content";
-import { getProfile, url } from "../../lib/content";
+import { getProfile, getSkills, url } from "../../lib/content";
 const profile = await getProfile();
 const { Content } = await render(profile);
 const p = profile.data;
 const hasBody = (profile.body ?? "").trim().length > 0;
+// Every skill group, in order, as one list (the group names are not shown).
+const skills = (await getSkills()).flatMap((g) => g.data.items);
 
 const art = (name: string) => (fs.existsSync(`public/about/${name}.png`) ? url(`/about/${name}.png`) : null);
 const avatar = art("avatar");
-const extras = (["laptop", "cursor", "pencil", "controller", "palette"] as const)
+const extras = (["laptop", "cursor", "pencil", "controller", "palette", "tower"] as const)
   .map((name) => ({ name, src: art(name) }))
   .filter((e): e is { name: typeof e.name; src: string } => e.src !== null);
 ---
 <section id="about" data-section="about" class:list={["about", { "has-art": avatar }]} aria-label="About">
   <div class="words">
-  <p class="name display">{p.name}</p>
   {p.headline && <p class="headline">{p.headline}</p>}
   {p.intro && <p class="intro">{p.intro}</p>}
   {hasBody && <div class="prose bio"><Content /></div>}
+  {skills.length > 0 && (
+    <div class="skills">
+      <h2 class="hi-label">Skills</h2>
+      <ul class="hi-chips">
+        {skills.map((item) => <li class="hi-chip alt">{item}</li>)}
+      </ul>
+    </div>
+  )}
   {p.availability && <p class="availability serif">{p.availability}</p>}
   <p class="resume">
     {p.resume
@@ -43,6 +52,35 @@ const extras = (["laptop", "cursor", "pencil", "controller", "palette"] as const
     </figure>
   )}
 </section>
+
+<script>
+  // Sparkle: scatter a handful of small specks along each .hi-sparkle phrase,
+  // each with its own size, start point, drift, speed and delay.
+  for (const el of document.querySelectorAll<HTMLElement>(".bio .hi-sparkle")) {
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement("span");
+      s.className = "speck";
+      s.setAttribute("aria-hidden", "true");
+      const r = (a: number, b: number) => a + Math.random() * (b - a);
+      s.style.left = `${r(2, 96)}%`;
+      s.style.setProperty("--s", `${r(3, 5).toFixed(1)}px`);
+      s.style.setProperty("--dx", `${r(-10, 10).toFixed(0)}px`);
+      s.style.setProperty("--t", `${r(2.2, 3.8).toFixed(2)}s`);
+      s.style.setProperty("--d", `${r(0, 3).toFixed(2)}s`);
+      el.append(s);
+    }
+  }
+
+  // "Hello!" shakes once on load (CSS) and again on every click: drop the
+  // .again class, force a reflow, add it back so the animation restarts.
+  for (const el of document.querySelectorAll<HTMLElement>(".bio .hi-wave")) {
+    el.addEventListener("click", () => {
+      el.classList.remove("again");
+      void el.offsetWidth;
+      el.classList.add("again");
+    });
+  }
+</script>
 
 <style>
   .about { margin: clamp(32px, 5vw, 72px) var(--gutter-wide) 0; max-width: 60rem; }
@@ -78,8 +116,10 @@ const extras = (["laptop", "cursor", "pencil", "controller", "palette"] as const
   .cursor { left: 67%; top: 12%; width: 16.9%; --r: -35deg; transition-delay: 60ms; }
   .pencil { left: 73%; top: 45%; width: 20.5%; --r: 22deg; transition-delay: 120ms; }
   /* Added later: same 32px pixel grid, placed in the free bottom corners. */
-  .controller { left: 4%; top: 64%; width: 24%; --r: 14deg; transition-delay: 180ms; }
+  .controller { left: 2%; top: 40%; width: 22%; --r: 14deg; transition-delay: 180ms; }
   .palette { left: 73%; top: 74%; width: 22%; --r: -16deg; transition-delay: 240ms; }
+  /* Tower: tall and narrow, so it stands in the bottom-left corner. */
+  .tower { left: 5%; top: 64%; width: 28%; --r: -8deg; transition-delay: 300ms; }
 
   .art:hover .avatar, .art:focus-visible .avatar, .art:focus .avatar { transform: translate(-50%, -50%) scale(0.75); }
   .art:hover .extra, .art:focus-visible .extra, .art:focus .extra { opacity: 1; transform: rotate(var(--r)); }
@@ -94,7 +134,105 @@ const extras = (["laptop", "cursor", "pencil", "controller", "palette"] as const
   .name { margin: 0; font-size: var(--text-entry); line-height: 1.1; }
   .headline { margin: 0.6rem 0 0; font-size: var(--text-tags); line-height: 1.3; max-width: 34em; }
   .intro { margin: 2rem 0 0; font-size: var(--text-lead); line-height: 1.55; max-width: var(--measure); }
-  .bio { margin-top: 1.25rem; }
+  .bio { margin-top: 0; }
+
+  /* Highlights inside the bio (classes set in profile.md). :global because
+     the Markdown body is rendered outside this component's scope. */
+  .bio :global(strong) { color: var(--color-cream); }
+  .bio :global(.hi-hello) { margin: 0; }
+  .bio :global(.hi-hello + p) { margin-top: 0.5rem; }
+  .bio :global(.hi-wave) {
+    display: inline-block; font: italic 400 clamp(52px, 5vw, 72px) / 1 var(--font-serif); color: var(--color-cream);
+    transform-origin: 70% 80%; animation: hi-wave 1.2s var(--ease) 0.4s 1;
+    cursor: pointer; user-select: none;
+  }
+  /* Click replay (class toggled by the script above). A second keyframes
+     name, so swapping to it always restarts the shake. */
+  .bio :global(.hi-wave.again) { animation: hi-wave-again 1.2s var(--ease) 1; }
+  @keyframes hi-wave-again {
+    0%, 60%, 100% { transform: rotate(0); }
+    10%, 30% { transform: rotate(-10deg); }
+    20%, 40% { transform: rotate(8deg); }
+  }
+  @keyframes hi-wave {
+    0%, 60%, 100% { transform: rotate(0); }
+    10%, 30% { transform: rotate(-10deg); }
+    20%, 40% { transform: rotate(8deg); }
+  }
+  .bio :global(.hi-name) {
+    font: 400 1.2em / 1 var(--font-display); letter-spacing: 0.02em;
+    color: var(--color-cream);
+  }
+  /* Coloured highlighter swipe in Instrument Serif: each word gets its own
+     colour and they paint in one after another. */
+  .bio :global(.hi-hl) {
+    --hl: var(--color-oxblood);
+    font: italic 400 1.35em / 1 var(--font-serif); color: var(--color-white);
+    padding: 0 0.12em 0 0.16em; margin: 0 -0.04em 0 0;
+    background: linear-gradient(100deg, transparent 0.08em, var(--hl) 0.2em calc(100% - 0.08em), transparent) no-repeat 0 65% / 0% 80%;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+    animation: hi-swipe 800ms var(--ease) var(--delay, 500ms) forwards;
+  }
+  .bio :global(.hl-1) { --hl: #7a2420; --delay: 500ms; }  /* oxblood, lifted */
+  .bio :global(.hl-2) { --hl: #1f5552; --delay: 750ms; }  /* deep teal */
+  .bio :global(.hl-3) { --hl: #7a5a14; --delay: 1000ms; } /* ochre */
+  @keyframes hi-swipe { to { background-size: 100% 80%; } }
+  /* Sparkle: a few soft specks drift up off the words (specks added by the
+     script below). */
+  .bio :global(.hi-sparkle) {
+    position: relative; white-space: nowrap; color: var(--color-cream);
+    text-shadow: 0 0 14px rgb(238 226 203 / 0.35);
+  }
+  .bio :global(.hi-sparkle .speck) {
+    position: absolute; bottom: 0.2em; width: var(--s); height: var(--s);
+    border-radius: 50%; background: var(--color-cream); pointer-events: none;
+    box-shadow: 0 0 8px 2px rgb(238 226 203 / 0.85);
+    opacity: 0; animation: hi-rise var(--t) ease-out var(--d) infinite;
+  }
+  @keyframes hi-rise {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+    20% { opacity: 1; }
+    70% { opacity: 0.8; }
+    100% { opacity: 0; transform: translate(var(--dx), -1.6em) scale(1); }
+  }
+  /* Key phrases: Instrument Serif in cream. */
+  .bio :global(.hi-em) { font: italic 400 1.3em / 1 var(--font-serif); color: var(--color-cream); }
+  /* "Areas of interest" (in profile.md) and "Skills" headings. */
+  .words :global(.hi-label) {
+    margin: 2.25rem 0 0; font: 400 var(--text-entry) / 1.1 var(--font-display);
+    letter-spacing: 0.02em; color: var(--color-cream);
+  }
+  /* Interests and skills: tilted stickers that straighten and lift on hover.
+     Skills (.alt) are the outlined version. */
+  .words :global(.hi-chips) {
+    list-style: none; padding: 0; margin-top: 0.9rem;
+    display: flex; flex-wrap: wrap; gap: 0.75rem 0.9rem;
+  }
+  .words :global(.hi-chips li + li) { margin-top: 0; }
+  .words :global(.hi-chip) {
+    display: inline-block; padding: 0.4em 0.95em;
+    background: var(--color-cream); color: var(--color-ground);
+    border-radius: 999px; font: italic 400 1.25em / 1.1 var(--font-serif);
+    transform: rotate(var(--tilt, -2deg));
+    box-shadow: 3px 3px 0 var(--color-oxblood);
+    transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .words :global(.hi-chip:nth-child(2)) { --tilt: 2.5deg; }
+  .words :global(.hi-chip:nth-child(3)) { --tilt: -1.5deg; }
+  .words :global(.hi-chip:nth-child(4n)) { --tilt: 3deg; }
+  .words :global(.hi-chip:nth-child(4n+1)) { --tilt: -2deg; }
+  .words :global(.hi-chip:nth-child(4n+2)) { --tilt: 2.5deg; }
+  .words :global(.hi-chip:nth-child(4n+3)) { --tilt: -1.5deg; }
+  .words :global(.hi-chip.alt) {
+    background: transparent; color: var(--color-cream);
+    box-shadow: inset 0 0 0 2px var(--color-cream), 3px 3px 0 var(--color-oxblood);
+  }
+  .words :global(.hi-chip.alt:hover) { box-shadow: inset 0 0 0 2px var(--color-cream), 5px 6px 0 var(--color-oxblood-text); }
+  .words :global(.hi-chip:hover) { transform: rotate(0) translateY(-3px) scale(1.05); box-shadow: 5px 6px 0 var(--color-oxblood-text); }
+  @media (prefers-reduced-motion: reduce) {
+    .bio :global(.hi-hl) { animation: none; background-size: 100% 80%; }
+    .bio :global(.hi-sparkle .speck) { display: none; }
+  }
   .availability { margin: 2rem 0 0; font-size: var(--text-nav-active); }
   /* Résumé link: set `resume:` in profile.md to turn the placeholder into a link. */
   .resume { margin: 2.5rem 0 0; }

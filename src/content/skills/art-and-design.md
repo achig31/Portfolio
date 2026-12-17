@@ -1,6 +1,6 @@
 ---
 group: "Art and design"
-items: ["UI/UX", "Figma", "Maya", "Procreate", "Adobe Suite"]
+items: ["Figma", "Procreate", "UI/UX Design"]
 order: 2
 draft: false
 ---
