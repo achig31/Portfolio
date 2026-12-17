@@ -49,6 +49,13 @@ const mainTags = (p: (typeof projects)[number]) =>
         const tags: string[] = JSON.parse(cell.dataset.tags ?? "[]");
         cell.hidden = on.length > 0 && !on.some((t) => tags.includes(t));
       }
+      // A card left alone on the last row of the 3-column grid sits in the
+      // middle slot; while filtering, work that out from the visible cards.
+      const grid = document.querySelector<HTMLElement>(".grid");
+      grid?.classList.toggle("filtered", on.length > 0);
+      const visible = cells.filter((c) => !c.hidden);
+      cells.forEach((c) => c.classList.remove("lone"));
+      if (visible.length % 3 === 1) visible[visible.length - 1].classList.add("lone");
     });
   }
 </script>
@@ -81,6 +88,11 @@ const mainTags = (p: (typeof projects)[number]) =>
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 11.85%;
     row-gap: clamp(48px, 8.96vw, 129px);
+  }
+  /* Lone card on the last row goes in the middle column (3-column layout only). */
+  @media (min-width: 1024px) {
+    .grid:not(.filtered) > :global(.cell:last-child:nth-child(3n + 1)),
+    .grid.filtered > :global(.cell.lone) { grid-column: 2; }
   }
   @media (max-width: 1023px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8%; }
