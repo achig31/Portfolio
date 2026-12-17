@@ -4,7 +4,8 @@
 // pattern ("All" condensed + "projects" serif) for "About me" (in
 // pages/about.astro) and Inter text in the 100px margin.
 // Right column: the pixel-art avatar. On hover (or tap/focus) it shrinks a
-// little and three objects (laptop, cursor, pencil) pop in around it. The
+// little and five objects (laptop, cursor, pencil, controller, palette) pop
+// in around it. The
 // PNGs live in public/about/ and are served as-is (no resizing, so the
 // pixels stay crisp). Each one is optional: missing files are left out, and
 // with no avatar.png the text simply takes the full width.
@@ -18,7 +19,7 @@ const hasBody = (profile.body ?? "").trim().length > 0;
 
 const art = (name: string) => (fs.existsSync(`public/about/${name}.png`) ? url(`/about/${name}.png`) : null);
 const avatar = art("avatar");
-const extras = (["laptop", "cursor", "pencil"] as const)
+const extras = (["laptop", "cursor", "pencil", "controller", "palette"] as const)
   .map((name) => ({ name, src: art(name) }))
   .filter((e): e is { name: typeof e.name; src: string } => e.src !== null);
 ---
@@ -74,8 +75,11 @@ const extras = (["laptop", "cursor", "pencil"] as const)
   }
   /* The PNGs are upright with padding; sizes, spots and tilts here match the mockup. */
   .laptop { left: 5%; top: 10%; width: 25%; --r: -33deg; transition-delay: 0ms; }
-  .cursor { left: 63.2%; top: 17.4%; width: 16.9%; --r: -35deg; transition-delay: 60ms; }
-  .pencil { left: 67.9%; top: 51.9%; width: 20.5%; --r: 22deg; transition-delay: 120ms; }
+  .cursor { left: 67%; top: 12%; width: 16.9%; --r: -35deg; transition-delay: 60ms; }
+  .pencil { left: 73%; top: 45%; width: 20.5%; --r: 22deg; transition-delay: 120ms; }
+  /* Added later: same 32px pixel grid, placed in the free bottom corners. */
+  .controller { left: 4%; top: 64%; width: 24%; --r: 14deg; transition-delay: 180ms; }
+  .palette { left: 73%; top: 74%; width: 22%; --r: -16deg; transition-delay: 240ms; }
 
   .art:hover .avatar, .art:focus-visible .avatar, .art:focus .avatar { transform: translate(-50%, -50%) scale(0.75); }
   .art:hover .extra, .art:focus-visible .extra, .art:focus .extra { opacity: 1; transform: rotate(var(--r)); }
