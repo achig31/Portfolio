@@ -1,0 +1,10 @@
+---
+// Contact page (2026-12-17, from the person's mockup): just the contact
+// band's content — "Let's create together!" and the contact links.
+// The usual band at the bottom is left off, since this page is the band.
+import Base from "../layouts/Base.astro";
+import ContactBand from "../components/ContactBand.astro";
+---
+<Base title="Contact" active="contact" contactBand={false}>
+  <ContactBand variant="page" />
+</Base>

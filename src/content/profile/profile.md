@@ -15,7 +15,7 @@ seo:
   title: "Anoushka C"          # browser tab: "Anoushka C | Home", "Anoushka C | About", …
   description: "Portfolio of Anoushka Chigullapalli, an Arts and Entertainment Technologies student at UT Austin working on game design, VR and healthcare games."
 design:
-  hero: { serif: "creativity", outline: "meets", display: "COMPUTATION." }   # home page lockup
+  hero: { serif: "creativity", outline: "meets", display: "COMPUTATION.", tagline: "Creative technologist designing games and experiences" }   # home page lockup; tagline sits under it
   projectFilters:                # chips on All projects: a tag, or a label that matches several tags
     - "Game Development"
     - "Game Design"

@@ -12,6 +12,10 @@ const used = new Set(projects.flatMap((p) => p.data.tags));
 const filters = (profile.data.design.projectFilters ?? [])
   .map((f) => (typeof f === "string" ? { label: f, tags: [f] } : f))
   .filter((f) => f.tags.some((t) => used.has(t)));
+// Main tags on each card: the filter labels the project matches, in filter
+// order (so "UI/UX Design" shows as "UI/UX", "VR" as "XR").
+const mainTags = (p: (typeof projects)[number]) =>
+  filters.filter((f) => f.tags.some((t) => p.data.tags.includes(t))).map((f) => f.label);
 ---
 <Base title="Projects" active="projects">
   <h1 class="page-title"><span class="display">All</span> <span class="serif">projects</span></h1>
@@ -22,7 +26,7 @@ const filters = (profile.data.design.projectFilters ?? [])
   )}
   {projects.length > 0 ? (
     <ul class="grid" data-section="projects">
-      {projects.map((p) => <ProjectCard project={p} />)}
+      {projects.map((p) => <ProjectCard project={p} tags={mainTags(p)} />)}
     </ul>
   ) : null}
 </Base>

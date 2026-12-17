@@ -1,10 +1,10 @@
 ---
-// Figma: nav row (home / projects / about) right-aligned above a 5px oxblood
+// Figma: nav row (home / projects / about, plus contact, added 2026-12-17) right-aligned above a 5px oxblood
 // rule. The current page is set in Instrument Serif italic, the rest in Inter.
 import { getProfile, url } from "../lib/content";
 
 interface Props {
-  active?: "home" | "projects" | "about";
+  active?: "home" | "projects" | "about" | "contact";
   variant?: "rule" | "band";
 }
 const { active, variant = "rule" } = Astro.props;
@@ -15,6 +15,7 @@ const items = [
     ? [{ key: "projects", label: "projects", href: url("/projects/") }]
     : []),
   { key: "about", label: "about", href: url("/about/") },
+  { key: "contact", label: "contact", href: url("/contact/") },
 ];
 ---
 <header class:list={["site-header", variant]}>

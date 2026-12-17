@@ -14,12 +14,14 @@ interface Props {
   title?: string;
   description?: string;
   /** which nav item is the current page */
-  active?: "home" | "projects" | "about";
+  active?: "home" | "projects" | "about" | "contact";
   /** "band": header sits inside an oxblood band (project pages) */
   header?: "rule" | "band";
+  /** false: no contact band at the bottom (the Contact page is the band) */
+  contactBand?: boolean;
 }
 const profile = await getProfile();
-const { title, description, active, header = "rule" } = Astro.props;
+const { title, description, active, header = "rule", contactBand = true } = Astro.props;
 // Tab title: "<seo.title> | <page>", e.g. "Anoushka C | About"; the home page is "Home".
 const pageTitle = `${profile.data.seo.title ?? profile.data.name} | ${title ?? "Home"}`;
 const pageDescription = description ?? profile.data.seo.description ?? profile.data.headline;
@@ -45,6 +47,6 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <main id="main">
       <slot />
     </main>
-    <ContactBand />
+    {contactBand && <ContactBand />}
   </body>
 </html>

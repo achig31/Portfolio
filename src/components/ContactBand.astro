@@ -5,7 +5,15 @@
 // "Email | LinkedIn | …", each with a small line icon, separated by "|".
 // Shown when `contact` is in profile.md `sections` and there is something to
 // contact; otherwise a plain rule closes the page.
+// variant "page": the body of the Contact page (2026-12-17): no band,
+// "Let's create together!" as a one-line centred h1 ("create" in red), the
+// links below.
 import { getProfile, url, isExternal } from "../lib/content";
+interface Props { variant?: "band" | "page" }
+const { variant = "band" } = Astro.props;
+const isPage = variant === "page";
+const Wrap = isPage ? "section" : "footer";
+const Heading = isPage ? "h1" : "h2";
 const { data: p } = await getProfile();
 const show = p.sections.includes("contact") && (p.email || p.links.length > 0 || p.resume);
 
@@ -20,11 +28,11 @@ const items: Item[] = [
 ];
 ---
 {show ? (
-  <footer class="band" id="contact" aria-labelledby="contact-heading">
-    <h2 id="contact-heading" class="lockup">
-      <span class="display">Let’s create</span>
-      <span class="serif">together</span>
-    </h2>
+  <Wrap class:list={["band", { page: isPage }]} id="contact" aria-labelledby="contact-heading">
+    <Heading id="contact-heading" class="lockup">
+      <span class="display">Let’s <span class="accent">create</span></span>{" "}
+      <span class="serif">together{isPage && "!"}</span>
+    </Heading>
     <span class="divider" aria-hidden="true"></span>
     <ul class="details">
       {items.map((it, i) => (
@@ -42,7 +50,7 @@ const items: Item[] = [
         </li>
       ))}
     </ul>
-  </footer>
+  </Wrap>
 ) : (
   <footer class="plain"><p class="sr-only">{p.name}</p></footer>
 )}
@@ -87,6 +95,32 @@ const items: Item[] = [
   a { display: inline-flex; align-items: center; gap: 0.4em; color: var(--color-cream); text-decoration: none; }
   a:hover span { text-decoration: underline; text-underline-offset: 0.15em; }
   .icon { width: 1em; height: 1em; flex: none; }
+
+  /* Contact page (person's mockup): no band, black page; "Let's create
+     together!" on one line, centred, in the page-title style of "All
+     projects"; the contact links centred below it. */
+  .band.page {
+    margin: clamp(40px, 6vw, 84px) 0 clamp(96px, 14vw, 204px);
+    border-top: 0;
+    background: none;
+    min-height: 0;
+    padding: 0 var(--gutter);
+    grid-template-columns: 1fr;
+    justify-items: center;
+    row-gap: clamp(64px, 8vw, 112px);
+  }
+  .band.page .lockup {
+    flex-direction: row; flex-wrap: wrap; justify-content: center;
+    align-items: baseline; column-gap: 0.25em;
+    margin: 0; text-align: center;
+    font-size: var(--text-hero); line-height: 1.21;
+  }
+  .band.page .lockup .display { font-size: 1em; line-height: inherit; margin-left: 0; }
+  .band.page .lockup .serif { font-size: var(--text-hero-serif); line-height: inherit; margin-top: 0; }
+  .band.page .divider { display: none; }
+  /* "create" in the readable oxblood (the band behind it elsewhere is oxblood, so page only). */
+  .band.page .accent { color: var(--color-oxblood-text); }
+  .band.page .details { justify-content: center; }
 
   .plain { margin-top: 6rem; border-top: var(--rule) solid var(--color-oxblood); height: 3rem; }
 

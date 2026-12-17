@@ -2,13 +2,16 @@
 // Project card, from the person's Figma mockup: a polaroid-style cream card
 // (315 × 375 as in the Figma component, 20px radius) with the cover image as
 // a rounded square inset at the top and the title centred below it in Anton.
-// No tags or year. Without a cover the square is the placeholder grey.
+// Under the title, the project's main tags (passed in by the page: the
+// filter categories it matches) as small chips. No year. Without a cover the
+// square is the placeholder grey.
 // Hover grows the card from the top centre (scale ≈ 1.095, Figma Hover variant).
 import { Image } from "astro:assets";
+import Tags from "./Tags.astro";
 import { url, type Project } from "../lib/content";
 
-interface Props { project: Project; headingLevel?: "h2" | "h3" }
-const { project, headingLevel = "h2" } = Astro.props;
+interface Props { project: Project; headingLevel?: "h2" | "h3"; tags?: string[] }
+const { project, headingLevel = "h2", tags = [] } = Astro.props;
 const d = project.data;
 const H = headingLevel;
 const href = d.page ? url(`/projects/${project.id}/`) : undefined;
@@ -27,7 +30,10 @@ const Tag = href ? "a" : "div";
         />
       )}
     </span>
-    <H class="title" style={`--len: ${Math.max(d.title.length, 1)}`}>{d.title}</H>
+    <span class="foot">
+      <H class="title" style={`--len: ${Math.max(d.title.length, 1)}`}>{d.title}</H>
+      <Tags tags={tags} class="card-tags" />
+    </span>
   </Tag>
 </li>
 
@@ -61,9 +67,19 @@ const Tag = href ? "a" : "div";
   }
   .cover { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-  .title {
+  .foot {
     flex: 1;
-    display: grid; place-items: center;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 3cqw;
+    padding-top: 4cqw; /* breathing room between the image and the title */
+  }
+  .foot :global(.card-tags) {
+    justify-content: center;
+    gap: 2cqw;
+    --chip-size: clamp(11px, 4.2cqw, 14px);
+  }
+  .title {
     margin: 0; padding: 0 0.5rem;
     font-family: var(--font-display);
     /* Scales with the card; longer titles step down so they fit on one line. */

@@ -91,6 +91,8 @@ const profile = defineCollection({
       //     outline → outlined condensed     ("meets")
       //     display → big condensed, oxblood ("COMPUTATION.")
       //   Absent → first name / last name in the same styles.
+      //     tagline → small line under the lockup, between two oxblood rules
+      //               (2026-12-17). Absent → no tagline.
       design: z
         .looseObject({
           hero: z
@@ -98,6 +100,7 @@ const profile = defineCollection({
               serif: z.string().optional(),
               outline: z.string().optional(),
               display: z.string().optional(),
+              tagline: z.string().optional(),
             })
             .optional(),
           // Filter chips on the All projects page, in this order. Each is a
