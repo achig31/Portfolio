@@ -3,11 +3,23 @@
 // 315 × 375 cards with 147px column and 129px row gaps inside 100px margins.
 import Base from "../../layouts/Base.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
-import { getProjects } from "../../lib/content";
+import { getProjects, getProfile } from "../../lib/content";
 const projects = await getProjects();
+const profile = await getProfile();
+// Filter chips from profile.md design.projectFilters, in that order; each
+// matches one or more tags. Chips no project matches are left out.
+const used = new Set(projects.flatMap((p) => p.data.tags));
+const filters = (profile.data.design.projectFilters ?? [])
+  .map((f) => (typeof f === "string" ? { label: f, tags: [f] } : f))
+  .filter((f) => f.tags.some((t) => used.has(t)));
 ---
 <Base title="Projects" active="projects">
   <h1 class="page-title"><span class="display">All</span> <span class="serif">projects</span></h1>
+  {filters.length > 0 && (
+    <div class="filters" role="group" aria-label="Filter projects by tag" data-filters hidden>
+      {filters.map((f) => <button type="button" class="chip" aria-pressed="false" data-match={JSON.stringify(f.tags)}>{f.label}</button>)}
+    </div>
+  )}
   {projects.length > 0 ? (
     <ul class="grid" data-section="projects">
       {projects.map((p) => <ProjectCard project={p} />)}
@@ -15,14 +27,51 @@ const projects = await getProjects();
   ) : null}
 </Base>
 
+<script>
+  // Chips toggle; a project shows if it has any pressed tag (none pressed = all).
+  const row = document.querySelector<HTMLElement>("[data-filters]");
+  if (row) {
+    row.hidden = false;
+    const chips = [...row.querySelectorAll<HTMLButtonElement>(".chip")];
+    const cells = [...document.querySelectorAll<HTMLElement>(".grid > .cell")];
+    row.addEventListener("click", (e) => {
+      const chip = (e.target as HTMLElement).closest<HTMLButtonElement>(".chip");
+      if (!chip) return;
+      chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+      const on: string[] = chips
+        .filter((c) => c.getAttribute("aria-pressed") === "true")
+        .flatMap((c) => JSON.parse(c.dataset.match ?? "[]"));
+      for (const cell of cells) {
+        const tags: string[] = JSON.parse(cell.dataset.tags ?? "[]");
+        cell.hidden = on.length > 0 && !on.some((t) => tags.includes(t));
+      }
+    });
+  }
+</script>
+
 <style>
   .page-title {
     margin: clamp(24px, 4vw, 57px) var(--gutter-wide) 0;
     font-size: var(--text-hero); line-height: 1.21; color: var(--color-cream);
   }
   .page-title .serif { font-size: var(--text-hero-serif); }
+  .filters {
+    margin: clamp(20px, 2.5vw, 36px) var(--gutter-wide) 0;
+    display: flex; flex-wrap: wrap; gap: 0.6rem;
+  }
+  .filters[hidden] { display: none; }
+  .chip {
+    font: 400 clamp(15px, 1.2vw, 18px) / 1.2 var(--font-sans);
+    color: var(--color-cream); background: transparent;
+    border: 1px solid currentColor; border-radius: 2px;
+    padding: 0.4em 0.8em; cursor: pointer;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .chip:hover { background: rgb(238 226 203 / 0.12); }
+  .chip[aria-pressed="true"] { background: var(--color-cream); color: var(--color-ground); }
+  .grid :global(.cell[hidden]) { display: none; }
   .grid {
-    margin: clamp(40px, 10.3vw, 148px) var(--gutter-wide) 0;
+    margin: clamp(40px, 7vw, 100px) var(--gutter-wide) 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

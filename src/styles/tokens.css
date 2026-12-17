@@ -9,7 +9,9 @@
   --color-oxblood: #501513;     /* header rule, COMPUTATION., bands */
   --color-white: #ffffff;       /* nav */
   --color-card: #352f2f;        /* Featured card */
+  --color-card-hover: #efcdbd;  /* project card on hover: cream warmed toward the oxblood */
   --color-placeholder: #d9d9d9; /* project card without a cover */
+  --color-link: #e8907f;        /* links in write-ups: oxblood lightened for body-size text on black */
   --color-oxblood-text: #a3322b; /* COMPUTATION.: lightened from #501513 to 3:1 on black (person's choice) */
 
   /* Type families */

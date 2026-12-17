@@ -39,6 +39,10 @@ up in `npm run dev` but not on the published site.
 - **Sections**: edit `sections:` in `src/content/profile/profile.md`. `projects` is the Featured block on the home page (mark projects with `featured: true`); `contact` is the band at the foot of every page; the others appear on the About page in that order.
 - **Home page headline lockup**: edit `design.hero` in `profile.md` (three words: serif, outlined, big condensed).
   Remove a name to hide that section.
+- **Tag filters on All projects**: edit `design.projectFilters` in `profile.md` (the filter chips, in order). An entry is a tag (`"Animation"`) or a label that matches several tags (`{ label: "XR", tags: ["VR", "AR"] }`).
+- **Image sizes in a write-up**: `<figure class="small">` or `"medium"` for a single image; `<div class="gallery cols-3 medium light">` for a row (`light` puts a cream panel behind dark images).
+- **Videos in a write-up**: put the `.mp4` in `public/media/<project>/` and add `<figure class="medium"><video src="../../media/<project>/clip.mp4" autoplay muted loop playsinline aria-label="What it shows"></video></figure>` (use `controls` instead of `autoplay muted loop` for longer clips with sound).
+- **No main image on a project page**: add `design: { mainImage: false }` to its frontmatter. The cover still shows on the project cards.
 
 ## Images
 

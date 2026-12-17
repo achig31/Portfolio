@@ -16,6 +16,12 @@ seo:
   description: "Portfolio of Anoushka Chigullapalli, an Arts and Entertainment Technologies student at UT Austin working on game design, VR and healthcare games."
 design:
   hero: { serif: "creativity", outline: "meets", display: "COMPUTATION." }   # home page lockup
+  projectFilters:                # chips on All projects: a tag, or a label that matches several tags
+    - "Game Development"
+    - "Game Design"
+    - { label: "XR", tags: ["XR", "VR", "AR"] }
+    - { label: "UI/UX", tags: ["UI/UX", "UI/UX Design"] }
+    - "Animation"
 ---
 Hello! I’m an Entertainment Technology student at UT Austin focused on building interactive digital experiences. My main interests are game design, development, systems design, and UI/UX in games, along with virtual reality and immersive experiences.
 

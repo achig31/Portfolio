@@ -6,6 +6,7 @@ summary: "One or two sentences shown in the project list."
 year: "2026"                  # or "2025–2026"
 role: "Solo project"          # optional
 status: "Open source"         # optional, any text
+team: "Journey"               # optional: team projects only; shows "Team project: Team Journey"
 tags: ["Python", "PyTorch"]
 metrics: []                   # measured results, e.g.
 #  - { label: "Inference speed-up vs CPU solver", value: "174×" }

@@ -100,6 +100,13 @@ const profile = defineCollection({
               display: z.string().optional(),
             })
             .optional(),
+          // Filter chips on the All projects page, in this order. Each is a
+          // tag ("Animation") or a label matching several tags
+          // ({ label: "XR", tags: ["VR", "AR"] }). A chip no project
+          // matches is not shown. Absent or empty → no filter row.
+          projectFilters: z
+            .array(z.union([z.string(), z.object({ label: z.string(), tags: z.array(z.string()).min(1) })]))
+            .optional(),
         })
         .default({}),
     }),
@@ -114,6 +121,7 @@ const projects = defineCollection({
       year: z.coerce.string().optional(), // "2026" or "2025–2026"
       role: z.string().optional(),
       status: z.string().optional(), // free text: "Published", "In progress"…
+      team: z.string().optional(), // team name for a team project, e.g. "Journey" → "Team project: Team Journey"
       tags: z.array(z.string()).default([]),
       metrics: z.array(metric).default([]),
       links: z.array(link).default([]),

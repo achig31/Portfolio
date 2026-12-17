@@ -14,7 +14,7 @@ const H = headingLevel;
 const href = d.page ? url(`/projects/${project.id}/`) : undefined;
 const Tag = href ? "a" : "div";
 ---
-<li class="cell" data-entry={project.id}>
+<li class="cell" data-entry={project.id} data-tags={JSON.stringify(d.tags)}>
   <Tag class="card" href={href}>
     <span class="pic">
       {d.cover && (
@@ -44,8 +44,11 @@ const Tag = href ? "a" : "div";
     color: var(--color-ground);
     text-decoration: none;
     transform-origin: 50% 0;
-    transition: transform var(--dur) var(--ease);
+    transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease);
   }
+  /* Hover: grows and warms from cream to a soft rose (a step toward the
+     oxblood accent); the black title keeps strong contrast. */
+  a.card:hover, a.card:focus-visible { background: var(--color-card-hover); }
   a.card:hover { transform: scale(1.095); }
   a.card:focus-visible { outline-offset: 6px; }
 

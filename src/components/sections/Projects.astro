@@ -166,7 +166,7 @@ const many = projects.length > 1;
     background: linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0));
   }
   .title { font-size: var(--text-title); line-height: 1.05; }
-  .text :global(.feature-tags) { font-size: var(--text-tags); line-height: 1.3; }
+  .text :global(.feature-tags) { --chip-size: clamp(13px, 1.1vw, 16px); }
   .more { font-family: var(--font-serif); font-style: italic; font-size: var(--text-nav-active); }
   a.card:hover .more { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
 

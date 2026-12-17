@@ -1,16 +1,27 @@
 ---
-// Figma Project frame: tags written as one bracketed list, "[game design, animation, tags]".
+// Tags as small outlined chips, after the old site's tag boxes (1px border,
+// 2px radius). Colour follows the surrounding text, so they work on black,
+// on the oxblood project band and on the Featured card.
 interface Props { tags: string[]; max?: number; class?: string }
 const { tags, max, class: className } = Astro.props;
 const shown = max ? tags.slice(0, max) : tags;
 const more = max && tags.length > max ? tags.length - max : 0;
 ---
 {shown.length > 0 && (
-  <p class:list={["tags", className]}>
-    <span class="sr-only">Tags: </span>[{shown.join(", ")}{more > 0 && `, +${more}`}]
-  </p>
+  <ul class:list={["tags", className]} aria-label="Tags">
+    {shown.map((t) => <li class="tag">{t}</li>)}
+    {more > 0 && <li class="tag">+{more}</li>}
+  </ul>
 )}
 
 <style>
-  .tags { margin: 0; font-family: var(--font-sans); font-weight: 400; }
+  .tags {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+    font: 400 var(--chip-size, var(--text-small)) / 1.2 var(--font-sans);
+  }
+  .tag {
+    border: 1px solid currentColor; border-radius: 2px;
+    padding: 0.3em 0.65em; white-space: nowrap;
+  }
 </style>

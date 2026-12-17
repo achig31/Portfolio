@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="160 55 1045 660" width="1045" height="660" font-family="Arial, Helvetica, sans-serif" font-size="21" text-anchor="middle">
+  <!-- Star Stepper user experience flow, redrawn as vector from the original chart. -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="#222"/>
+    </marker>
+  </defs>
+  <rect x="160" y="55" width="1045" height="660" fill="#fff"/>
+
+  <!-- connectors -->
+  <g stroke="#222" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M527 153 L316 198"/>
+    <path d="M527 153 L697 195"/>
+    <path d="M697 263 V308"/>
+    <path d="M316 266 V343 H569"/>
+    <path d="M825 343 H972"/>
+    <path d="M697 376 V417"/>
+    <path d="M570 452 H456"/>
+    <path d="M825 452 H955"/>
+    <path d="M697 485 V527"/>
+    <path d="M697 595 V637"/>
+  </g>
+  <path d="M598 663 H533 V343" stroke="#222" stroke-width="2" fill="none"/>
+  <text x="900" y="333" font-size="18" font-weight="bold" fill="#222">on hover</text>
+
+  <!-- start -->
+  <rect x="412" y="80" width="230" height="73" rx="36.5" fill="#f6b26b" stroke="#b9854f" stroke-width="2"/>
+  <text x="527" y="124" fill="#222">Opening Screen</text>
+
+  <!-- screens -->
+  <g fill="#7ea6e6" stroke="#5b80bf" stroke-width="2">
+    <rect x="187" y="199" width="255" height="67"/>
+    <rect x="570" y="196" width="255" height="67"/>
+    <rect x="570" y="309" width="255" height="67"/>
+    <rect x="570" y="418" width="255" height="67"/>
+    <rect x="570" y="528" width="255" height="67"/>
+  </g>
+  <g fill="#1d2433">
+    <text x="314" y="240">Tutorial</text>
+    <text x="697" y="237">Start Game</text>
+    <text x="697" y="350">Level Select Screen</text>
+    <text x="697" y="459">Gameplay</text>
+    <text x="697" y="569">Level Finished Screen</text>
+  </g>
+
+  <!-- UI element -->
+  <rect x="319" y="429" width="135" height="46" fill="#ea9999" stroke="#c07272" stroke-width="2"/>
+  <text x="386" y="459" font-size="19" fill="#222">Star Counter</text>
+
+  <!-- outputs -->
+  <g fill="#93c47d" stroke="#6b9a57" stroke-width="2">
+    <path d="M1000 318 H1180 L1140 368 H960 z"/>
+    <path d="M982 427 H1115 L1075 477 H942 z"/>
+    <path d="M620 638 H772 L732 688 H580 z"/>
+  </g>
+  <g fill="#1d2433">
+    <text x="1070" y="338" font-size="19">Level</text>
+    <text x="1070" y="361" font-size="19">Details</text>
+    <text x="1028" y="459">Exit</text>
+    <text x="676" y="670">Exit</text>
+  </g>
+</svg>

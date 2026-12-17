@@ -1,10 +1,13 @@
 ---
-// Figma frame "Project": an oxblood band (283px) with the title in Impact
-// (Anton) 90 and "[tags]" in Inter 30 beside it. The nav sits inside the
-// band. Below the band the file is blank; the write-up uses the file's
-// plainest styles (see .prose in global.css) in the 100px side margin.
+// Figma frame "Project": an oxblood band with the title in Impact (Anton)
+// and, as on the old site, the summary and tag chips under it. Below the
+// band: "← All projects", the project's main image, then the write-up. The
+// project's facts (team, role, status, metrics; labels large) and its
+// links sit right under the main image. Text sits in a centred column;
+// figures and image rows run the full width of the page.
 import Base from "../../layouts/Base.astro";
 import Tags from "../../components/Tags.astro";
+import { Image } from "astro:assets";
 import { render } from "astro:content";
 import { getProjectPages, url, isExternal } from "../../lib/content";
 
@@ -16,75 +19,125 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { Content } = await render(project);
 const d = project.data;
-const meta = [
-  ["Year", d.year],
+// Main image: the wide feature image, else the card cover. A project can
+// turn it off with `design: { mainImage: false }`.
+const hero = d.design.mainImage === false ? undefined : (d.featureImage ?? d.cover);
+const heroAlt = (d.featureImage ? d.featureImageAlt : d.coverAlt) ?? "";
+// Year is not shown on the page (kept for sorting). A team project shows
+// "Team project" with "Team <name>".
+const facts = [
+  ["Team project", d.team && (/^team\b/i.test(d.team) ? d.team : `Team ${d.team}`)],
   ["Role", d.role],
   ["Status", d.status],
+  ...d.metrics.map((m) => [m.label, m.value]),
 ].filter(([, v]) => v) as [string, string][];
 ---
 <Base title={d.title} description={d.summary} active="projects" header="band">
   <article class="project" data-project={project.id}>
     <header class="band">
       <h1 class="title">{d.title}</h1>
+      {d.summary && <p class="summary">{d.summary}</p>}
       <Tags tags={d.tags} class="band-tags" />
     </header>
 
     <div class="body">
-      <p class="back"><a href={url("/projects/")}>← All <span class="serif">projects</span></a></p>
-      {d.summary && <p class="summary">{d.summary}</p>}
-
-      {meta.length > 0 && (
-        <dl class="meta">
-          {meta.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
-        </dl>
+      <p class="back"><a href={url("/projects/")}>← <span class="display">All</span> <span class="serif">projects</span></a></p>
+      {hero && (
+        <Image class="hero" src={hero} alt={heroAlt} widths={[800, 1400, 2000]} sizes="(min-width: 1440px) 1240px, 92vw" loading="eager" />
       )}
-      {d.metrics.length > 0 && (
-        <dl class="meta metrics">{d.metrics.map((m) => (<div><dt>{m.label}</dt><dd class="display">{m.value}</dd></div>))}</dl>
+      {(facts.length > 0 || d.links.length > 0) && (
+        <div class="facts">
+          {facts.map(([k, v]) => <p class="fact"><span class="fact-label">{k}</span> {v}</p>)}
+          {d.links.length > 0 && (
+            <ul class="links">
+              {d.links.map((l) => (
+                <li><a href={url(l.url)} {...(isExternal(l.url) ? { rel: "noopener" } : {})}>{l.label} ↗</a></li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
-      {d.links.length > 0 && (
-        <ul class="links">
-          {d.links.map((l) => (
-            <li><a href={url(l.url)} {...(isExternal(l.url) ? { rel: "noopener" } : {})}>{l.label} ↗</a></li>
-          ))}
-        </ul>
-      )}
-
-      <div class="prose"><Content /></div>
+      <div class="prose">
+        <Content />
+      </div>
     </div>
   </article>
 </Base>
 
+<script>
+  // Looping videos in write-ups autoplay like GIFs; respect reduced motion.
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (const v of document.querySelectorAll<HTMLVideoElement>(".prose video[autoplay]")) {
+      v.pause(); v.removeAttribute("autoplay"); v.controls = true;
+    }
+  }
+</script>
+
 <style>
-  /* Continues the header's oxblood band down to 283px at 1440 wide. */
+  /* Continues the header's oxblood band. */
   .band {
     background: var(--color-oxblood);
     color: var(--color-cream);
     min-height: calc(clamp(160px, 19.65vw, 283px) - var(--header-h));
-    padding: 0 var(--gutter) clamp(18px, 1.9vw, 27px) clamp(20px, 3.2vw, 46px);
-    display: flex; flex-wrap: wrap; align-items: baseline;
-    column-gap: clamp(16px, 2.15vw, 31px); row-gap: 0.25rem;
+    padding: 0 var(--gutter-wide) clamp(28px, 3.5vw, 50px);
     margin-top: -1px;
   }
-  .title { font-family: var(--font-display); font-size: var(--text-title); line-height: 1.19; overflow-wrap: break-word; hyphens: auto; min-width: 0; }
-  .band :global(.band-tags) { font-size: clamp(15px, 1.67vw, 24px); line-height: 1.3; } /* a step under --text-tags (30px) */
+  .title { font-family: var(--font-display); font-size: var(--text-title); line-height: 1.19; overflow-wrap: break-word; hyphens: auto; }
+  .summary { margin: clamp(10px, 1.2vw, 18px) 0 0; max-width: 46em; font-size: var(--text-lead); line-height: 1.5; color: var(--color-white); }
+  .band :global(.band-tags) { margin-top: clamp(18px, 2vw, 28px); --chip-size: clamp(14px, 1.05vw, 16px); }
 
   .body { margin: 0 var(--gutter-wide); }
-  .back { margin: clamp(28px, 3.5vw, 48px) 0 0; font: 400 var(--text-nav) / 1.2 var(--font-sans); }
-  .back a { text-decoration: none; color: var(--color-white); }
-  .back a:hover { text-decoration: underline; }
-  .back .serif { font-size: 1.25em; }
+  .back { margin: clamp(28px, 3.5vw, 48px) 0 0; font-size: var(--text-nav); line-height: 1.2; color: var(--color-cream); }
+  .back a { text-decoration: none; }
+  .back a:hover .serif { text-decoration: underline; text-decoration-thickness: 2px; }
+  .back .display { font-size: 1.15em; }
+  .back .serif { font-size: 1.35em; }
 
-  .summary { margin: clamp(28px, 3vw, 44px) 0 0; max-width: 36em; font-size: var(--text-lead); line-height: 1.5; }
-
-  .meta {
-    margin: 2rem 0 0; display: flex; flex-wrap: wrap; gap: 1.25rem 3rem; max-width: 60rem;
+  .hero {
+    width: 100%; margin-top: clamp(24px, 3vw, 44px);
+    border-radius: var(--radius-feature);
   }
-  .meta div { max-width: 28rem; }
-  .meta dt { font-family: var(--font-serif); font-style: italic; font-size: 1.5rem; line-height: 1.1; }
-  .meta dd { margin: 0.25rem 0 0; }
-  .metrics dd { font-size: var(--text-entry); }
 
-  .links { list-style: none; margin: 2rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; font-size: var(--text-lead); }
+  /* Write-up: text in a centred column, figures and rows full width. */
+  .prose {
+    max-width: none;
+    margin-top: clamp(32px, 3.5vw, 48px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(60rem, 100%) minmax(0, 1fr);
+  }
+  .prose > :global(*) { grid-column: 2; }
+  .prose > :global(:first-child) { margin-top: 0; }
+  .prose > :global(figure), .prose > :global(.gallery) { grid-column: 1 / -1; margin-top: 2.5rem; }
+  .prose > :global(figure + *), .prose > :global(.gallery + *) { margin-top: 2.5rem; }
+  .prose > :global(figure) { justify-self: center; text-align: center; }
+  .prose > :global(.gallery) { width: 100%; max-width: 75rem; justify-self: center; }
+  .prose > :global(figure img) { width: auto; margin-inline: auto; }
+  .prose :global(.gallery figcaption) { text-align: center; }
+  /* Size and backdrop options for figures and rows (classes in Markdown):
+     small → about half the text column, medium → the text column width,
+     light → cream panel behind dark-on-transparent images. */
+  .prose > :global(figure.small) { width: min(30rem, 100%); }
+  .prose > :global(figure.medium) { width: min(48rem, 100%); }
+  .prose > :global(figure.small img), .prose > :global(figure.medium img) { width: 100%; }
+  .prose :global(video) { display: block; width: 100%; height: auto; border-radius: var(--radius-card); background: #000; }
+  .prose > :global(figure:has(> video)) { width: min(48rem, 100%); }
+  /* crop: cuts a recording down to part of its frame. Set aspect-ratio to the
+     kept area and object-position to where it sits (see violet-haze.md). */
+  .prose :global(video.crop) { object-fit: cover; }
+  .prose > :global(.gallery.small) { max-width: 34rem; }
+  .prose > :global(.gallery.medium) { max-width: 48rem; }
+  .prose > :global(.gallery.light) {
+    background: var(--color-cream); color: var(--color-ground);
+    padding: clamp(16px, 2.5vw, 32px); border-radius: var(--radius-card);
+  }
+  .prose :global(.gallery.light figcaption) { color: var(--color-ground); }
 
-  .prose { margin-top: clamp(40px, 5vw, 72px); }
+  /* Role and links, under the main image, aligned with the text column. */
+  .facts { max-width: 60rem; margin: clamp(28px, 3vw, 44px) auto 0; }
+  .fact { margin: 0; line-height: 1.45; }
+  .fact + .fact { margin-top: 0.35em; }
+  .fact-label { font-family: var(--font-serif); font-style: italic; font-size: clamp(28px, 2.4vw, 36px); line-height: 1; color: var(--color-cream); margin-right: 0.3em; }
+  .links { list-style: none; margin: 0.9rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4em 1.75em; }
+  .links a { color: var(--color-link); text-decoration: underline; text-decoration-color: rgb(232 144 127 / 0.5); }
+  .links a:hover { text-decoration-color: currentColor; }
 </style>
