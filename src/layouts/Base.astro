@@ -39,7 +39,8 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
     <meta property="og:description" content={pageDescription} />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#000000" />
-    <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" />
+    <!-- Bump ?v= whenever favicon.svg changes: browsers cache tab icons hard. -->
+    <link rel="icon" href={url("/favicon.svg?v=2")} type="image/svg+xml" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
