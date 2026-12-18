@@ -7,7 +7,7 @@ email: "anoushka.chig@gmail.com"
 # availability: ""            # e.g. "Open to game design internships, summer 2027"
 # photo: ./photo.jpg          # put the image next to this file
 # photoAlt: ""
-# resume: /resume.pdf         # a file in public/
+resume: /AnoushkaC-Resume.pdf   # a file in public/
 links:
   - { label: "LinkedIn", url: "https://www.linkedin.com/in/anoushka-c/" }
 sections: [about, projects, contact]   # experience, education, skills removed from About (résumé link instead); files kept

@@ -19,7 +19,7 @@ const items = [
 ];
 ---
 <header class:list={["site-header", variant]}>
-  <a class="sr-only home-name" href={url("/")}>{p.name}</a>
+  <a class="home-mark" href={url("/")} aria-label={`${p.name}, home`}>AC.</a>
   <nav aria-label="Main">
     <ul>
       {items.map((i) => (
@@ -63,8 +63,16 @@ const items = [
     font-style: italic;
     font-size: var(--text-nav-active);
   }
-  .home-name:focus-visible {
-    position: absolute; left: var(--gutter); top: 1.5rem;
-    width: auto; height: auto; clip: auto; margin: 0; overflow: visible;
+  /* Home mark: "AC." in Instrument Serif italic, echoing the tab icon.
+     Sits at the narrower --gutter from the left edge, not the nav's inset. */
+  a.home-mark {
+    margin-right: auto;
+    margin-left: calc(var(--gutter) - var(--nav-inset));
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: calc(var(--text-nav-active) * 2.1);
+    line-height: 1;
+    color: var(--color-cream);
   }
+  a.home-mark:hover { text-decoration: none; opacity: 0.8; }
 </style>
