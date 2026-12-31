@@ -73,9 +73,10 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 .prose .gallery > figure { margin: 0; }
 .prose .gallery.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .prose .gallery.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.prose .gallery.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .prose .gallery.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-width: 40rem) {
-  .prose .gallery.cols-3, .prose .gallery.cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prose .gallery.cols-3, .prose .gallery.cols-4, .prose .gallery.cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .prose blockquote {
   margin-inline: 0; padding-left: 1.25rem;

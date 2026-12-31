@@ -271,7 +271,7 @@ Main feedback after playtesting:
 - Make the collectible item bigger.
 - Add glow to the dashing effect.
 
-<div class="gallery cols-2 small">
+<div class="gallery cols-3 medium" style="align-items: end">
 <figure>
 
 ![Revised double jump with new expressions as the heroine spins](./violet-haze/revised-double-jump.gif)
@@ -280,9 +280,42 @@ Main feedback after playtesting:
 </figure>
 <figure>
 
+![The heroine dashing star-first with a new determined expression](./violet-haze/dash-2.png)
+
+<figcaption>Revised dash</figcaption>
+</figure>
+<figure>
+
 ![Dashing effect with the added glow](./violet-haze/revised-dash-glow.gif)
 
 <figcaption>Dash with glow</figcaption>
+</figure>
+</div>
+
+<div class="gallery cols-4 medium" style="align-items: end">
+<figure>
+
+![A tall purple tree trunk with branches reaching up](./violet-haze/tree.png)
+
+<figcaption>Tree</figcaption>
+</figure>
+<figure>
+
+![A dark green bush swaying gently](./violet-haze/bush.gif)
+
+<figcaption>Bush</figcaption>
+</figure>
+<figure>
+
+![A dark foreground leaf swaying from the bottom of the screen](./violet-haze/fg-leaf.gif)
+
+<figcaption>Foreground leaf</figcaption>
+</figure>
+<figure>
+
+![Two jagged rock edges added to platforms to vary their look](./violet-haze/jagged-edges.png)
+
+<figcaption>Jagged platform edges</figcaption>
 </figure>
 </div>
 

@@ -24,6 +24,10 @@ const avatar = art("avatar");
 const extras = (["laptop", "cursor", "pencil", "controller", "palette", "tower"] as const)
   .map((name) => ({ name, src: art(name) }))
   .filter((e): e is { name: typeof e.name; src: string } => e.src !== null);
+// "hover" hint by the avatar. Drop a handwritten asset at
+// public/about/hover-hint.(svg|png|webp) to replace the placeholder text + arrow.
+const hintExt = ["svg", "png", "webp"].find((ext) => fs.existsSync(`public/about/hover-hint.${ext}`));
+const hintAsset = hintExt ? url(`/about/hover-hint.${hintExt}`) : null;
 ---
 <section id="about" data-section="about" class:list={["about", { "has-art": avatar }]} aria-label="About">
   <div class="words">
@@ -45,10 +49,25 @@ const extras = (["laptop", "cursor", "pencil", "controller", "palette", "tower"]
       : <span class="resume-link placeholder" aria-disabled="true">Résumé <span class="serif">coming soon</span></span>}
   </p>
   </div>
+  {/* Hide the hover hint before first paint if this visitor has already hovered once. */}
+  <script is:inline>
+    try { if (localStorage.getItem("about-hover-seen")) document.documentElement.classList.add("hover-hint-seen"); } catch {}
+  </script>
   {avatar && (
     <figure class="art" tabindex="0" aria-label={`Pixel-art portrait of ${p.name}`}>
       {extras.map((e) => <img class:list={["extra", e.name]} src={e.src} alt="" aria-hidden="true" />)}
       <img class="avatar" src={avatar} alt={`Pixel-art portrait of ${p.name}`} />
+      <div class="hint" aria-hidden="true">
+        {hintAsset
+          ? <img class="hint-asset" src={hintAsset} alt="" />
+          : <>
+              <span class="hint-text">hover!</span>
+              <svg class="hint-arrow" viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 10 C 40 4, 78 18, 84 62" />
+                <path d="M72 52 L 84 64 L 93 49" />
+              </svg>
+            </>}
+      </div>
     </figure>
   )}
 </section>
@@ -69,6 +88,18 @@ const extras = (["laptop", "cursor", "pencil", "controller", "palette", "tower"]
       s.style.setProperty("--d", `${r(0, 3).toFixed(2)}s`);
       el.append(s);
     }
+  }
+
+  // "hover" hint: fades out the first time the avatar is hovered (or
+  // focused/tapped), and stays gone on later visits.
+  const art = document.querySelector<HTMLElement>(".about .art");
+  if (art) {
+    const seen = () => {
+      document.documentElement.classList.add("hover-hint-seen");
+      try { localStorage.setItem("about-hover-seen", "1"); } catch {}
+    };
+    art.addEventListener("pointerenter", seen, { once: true });
+    art.addEventListener("focus", seen, { once: true });
   }
 
   // "Hello!" shakes once on load (CSS) and again on every click: drop the
@@ -124,8 +155,28 @@ const extras = (["laptop", "cursor", "pencil", "controller", "palette", "tower"]
   .art:hover .avatar, .art:focus-visible .avatar, .art:focus .avatar { transform: translate(-50%, -50%) scale(0.75); }
   .art:hover .extra, .art:focus-visible .extra, .art:focus .extra { opacity: 1; transform: rotate(var(--r)); }
 
+  /* "hover" hint: handwritten note above the panel's top-left corner, its
+     arrow curving down onto the panel. Fades out for good once seen. */
+  .hint {
+    position: absolute; left: -2.5rem; top: -4.25rem; z-index: 1;
+    display: flex; align-items: flex-start;
+    color: var(--color-cream); pointer-events: none;
+    transition: opacity 400ms var(--ease), transform 400ms var(--ease);
+  }
+  .hint-text {
+    /* Placeholder hand: system script fonts until the real asset arrives. */
+    font: 400 1.9rem / 1 "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive;
+    transform: rotate(-10deg); margin-top: -0.4rem;
+  }
+  .hint-arrow { width: 72px; height: auto; margin: 0.4rem 0 0 0.25rem; }
+  .art .hint-asset { position: static; width: 160px; height: auto; image-rendering: auto; }
+  :global(.hover-hint-seen) .hint { opacity: 0; transform: translateY(-6px) rotate(-4deg); }
+
   @media (max-width: 900px) {
     .about.has-art { grid-template-columns: 1fr; row-gap: 2rem; }
+    /* Stacked under the text: leave room above the panel for the hint. */
+    .art { margin-top: 3rem; }
+    .hint { left: -0.5rem; top: -3.75rem; }
     .art { max-width: 420px; }
   }
   @media (prefers-reduced-motion: reduce) {
