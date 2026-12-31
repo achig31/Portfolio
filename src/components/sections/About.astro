@@ -10,6 +10,7 @@
 // pixels stay crisp). Each one is optional: missing files are left out, and
 // with no avatar.png the text simply takes the full width.
 import fs from "node:fs";
+import "@fontsource/shadows-into-light/latin-400.css"; // "hover!" hint only
 import { render } from "astro:content";
 import { getProfile, getSkills, url } from "../../lib/content";
 const profile = await getProfile();
@@ -49,10 +50,6 @@ const hintAsset = hintExt ? url(`/about/hover-hint.${hintExt}`) : null;
       : <span class="resume-link placeholder" aria-disabled="true">Résumé <span class="serif">coming soon</span></span>}
   </p>
   </div>
-  {/* Hide the hover hint before first paint if this visitor has already hovered once. */}
-  <script is:inline>
-    try { if (localStorage.getItem("about-hover-seen")) document.documentElement.classList.add("hover-hint-seen"); } catch {}
-  </script>
   {avatar && (
     <figure class="art" tabindex="0" aria-label={`Pixel-art portrait of ${p.name}`}>
       {extras.map((e) => <img class:list={["extra", e.name]} src={e.src} alt="" aria-hidden="true" />)}
@@ -61,11 +58,11 @@ const hintAsset = hintExt ? url(`/about/hover-hint.${hintExt}`) : null;
         {hintAsset
           ? <img class="hint-asset" src={hintAsset} alt="" />
           : <>
-              <span class="hint-text">hover!</span>
               <svg class="hint-arrow" viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8 10 C 40 4, 78 18, 84 62" />
-                <path d="M72 52 L 84 64 L 93 49" />
+                <path d="M92 70 C 60 76, 20 62, 14 14" />
+                <path d="M4 26 L 14 12 L 26 23" />
               </svg>
+              <span class="hint-text">hover!</span>
             </>}
       </div>
     </figure>
@@ -91,13 +88,10 @@ const hintAsset = hintExt ? url(`/about/hover-hint.${hintExt}`) : null;
   }
 
   // "hover" hint: fades out the first time the avatar is hovered (or
-  // focused/tapped), and stays gone on later visits.
+  // focused/tapped) and stays gone until the page is reloaded.
   const art = document.querySelector<HTMLElement>(".about .art");
   if (art) {
-    const seen = () => {
-      document.documentElement.classList.add("hover-hint-seen");
-      try { localStorage.setItem("about-hover-seen", "1"); } catch {}
-    };
+    const seen = () => art.classList.add("hint-seen");
     art.addEventListener("pointerenter", seen, { once: true });
     art.addEventListener("focus", seen, { once: true });
   }
@@ -155,28 +149,27 @@ const hintAsset = hintExt ? url(`/about/hover-hint.${hintExt}`) : null;
   .art:hover .avatar, .art:focus-visible .avatar, .art:focus .avatar { transform: translate(-50%, -50%) scale(0.75); }
   .art:hover .extra, .art:focus-visible .extra, .art:focus .extra { opacity: 1; transform: rotate(var(--r)); }
 
-  /* "hover" hint: handwritten note above the panel's top-left corner, its
-     arrow curving down onto the panel. Fades out for good once seen. */
+  /* "hover" hint: handwritten note below the panel's bottom-right corner, its
+     arrow curving up onto the panel. Fades out after the first hover, back on reload. */
   .hint {
-    position: absolute; left: -2.5rem; top: -4.25rem; z-index: 1;
-    display: flex; align-items: flex-start;
+    position: absolute; right: -1.5rem; top: calc(100% + 0.25rem); z-index: 1;
+    display: flex; align-items: flex-end;
     color: var(--color-cream); pointer-events: none;
     transition: opacity 400ms var(--ease), transform 400ms var(--ease);
   }
   .hint-text {
-    /* Placeholder hand: system script fonts until the real asset arrives. */
-    font: 400 1.9rem / 1 "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive;
-    transform: rotate(-10deg); margin-top: -0.4rem;
+    font: 400 2.1rem / 1 "Shadows Into Light", cursive;
+    transform: rotate(-8deg); margin-bottom: -0.6rem;
   }
-  .hint-arrow { width: 72px; height: auto; margin: 0.4rem 0 0 0.25rem; }
+  .hint-arrow { width: 72px; height: auto; margin-right: 0.25rem; }
   .art .hint-asset { position: static; width: 160px; height: auto; image-rendering: auto; }
-  :global(.hover-hint-seen) .hint { opacity: 0; transform: translateY(-6px) rotate(-4deg); }
+  .art.hint-seen .hint { opacity: 0; transform: translateY(-6px) rotate(-4deg); }
 
   @media (max-width: 900px) {
     .about.has-art { grid-template-columns: 1fr; row-gap: 2rem; }
-    /* Stacked under the text: leave room above the panel for the hint. */
-    .art { margin-top: 3rem; }
-    .hint { left: -0.5rem; top: -3.75rem; }
+    /* Stacked under the text: leave room below the panel for the hint. */
+    .art { margin-bottom: 5rem; }
+    .hint { right: -0.5rem; }
     .art { max-width: 420px; }
   }
   @media (prefers-reduced-motion: reduce) {
